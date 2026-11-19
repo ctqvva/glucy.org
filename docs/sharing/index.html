@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharing and integrations · Glucy docs</title>
+<meta name="theme-color" content="#141E3F">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../../" aria-label="Glucy home"><img src="../../assets/lockup.svg" alt="Glucy" width="130" height="44"></a>
+  <nav aria-label="Site">
+    <a href="../../#download">Download</a>
+    <a href="../../docs/" aria-current="true">Docs</a>
+    <a href="https://github.com/ctqvva/JugglucoNG">GitHub</a>
+  </nav>
+</header>
+<div class="wrap docs">
+  <aside><nav aria-label="Docs">
+<a href="../../docs/">Glucy docs</a>
+<a href="../../docs/install/">Install and update</a>
+<a href="../../docs/sensors/">Sensors</a>
+<a href="../../docs/sharing/" aria-current="page">Sharing and integrations</a>
+<a href="../../docs/faq/">Questions</a>
+  </nav></aside>
+  <main class="prose">
+<h1 id="sharing-and-integrations">Sharing and integrations</h1>
+<h2 id="nightscout">Nightscout</h2>
+<p>Glucy can upload readings and treatments to a Nightscout site, follow a remote site, or both. It can also exchange insulin and carbs on board through <code>devicestatus</code>; this is off until you turn it on.</p>
+<h2 id="other-apps">Other apps</h2>
+<ul><li><strong>Broadcasts.</strong> Glucy sends <code>glucodata</code>-style and xDrip-style broadcasts that other apps and watch faces can receive.</li><li><strong>Health Connect.</strong> Readings can be written to Android's Health Connect.</li><li><strong>AAPS.</strong> Treatments entered in AAPS can appear in Glucy's journal.</li><li><strong>Outbound API.</strong> Readings can be pushed to a webhook, a chatbot or emergency SMS. See the <a href="https://github.com/ctqvva/JugglucoNG/blob/main/docs/outbound-api.md">outbound API reference</a>.</li></ul>
+<h2 id="watches">Watches</h2>
+<p>Glucy has a Wear OS app, installed from its own APK. Pebble is supported too.</p>
+<h2 id="a-second-phone">A second phone</h2>
+<p>Glucy can clone itself to another phone over the local network or the internet, with no account. A parent's phone can follow a child's this way. See <a href="https://github.com/ctqvva/JugglucoNG/blob/main/docs/clone.md">cloning</a>.</p>
+<p>To follow two people on one phone, install the second installation next to the standard app. Each keeps its own data.</p>
+  </main>
+</div>
+</body>
+</html>

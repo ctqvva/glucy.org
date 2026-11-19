@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensors · Glucy docs</title>
+<meta name="theme-color" content="#141E3F">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../../" aria-label="Glucy home"><img src="../../assets/lockup.svg" alt="Glucy" width="130" height="44"></a>
+  <nav aria-label="Site">
+    <a href="../../#download">Download</a>
+    <a href="../../docs/" aria-current="true">Docs</a>
+    <a href="https://github.com/ctqvva/JugglucoNG">GitHub</a>
+  </nav>
+</header>
+<div class="wrap docs">
+  <aside><nav aria-label="Docs">
+<a href="../../docs/">Glucy docs</a>
+<a href="../../docs/install/">Install and update</a>
+<a href="../../docs/sensors/" aria-current="page">Sensors</a>
+<a href="../../docs/sharing/">Sharing and integrations</a>
+<a href="../../docs/faq/">Questions</a>
+  </nav></aside>
+  <main class="prose">
+<h1 id="sensors">Sensors</h1>
+<p>Glucy reads these sensors directly.</p>
+<div class="tbl"><table><thead><tr><th>Maker</th><th>Models</th></tr></thead><tbody><tr><td>Abbott FreeStyle</td><td>Libre, Libre 2, 2+, 3, 3+</td></tr><tr><td>Dexcom</td><td>G7, ONE+</td></tr><tr><td>Sibionics</td><td>GS1 (EU, Chinese and Hematonix), Sibionics 2</td></tr><tr><td>AiDex</td><td>X, LinX</td></tr><tr><td>Sinocare iCan</td><td>i3, i6</td></tr><tr><td>CareSens</td><td>Air</td></tr><tr><td>Accu-Chek</td><td>SmartGuide</td></tr><tr><td>Ottai</td><td>Ottai, SyAi</td></tr><tr><td>Anytime</td><td>Anytime, Yuwell</td></tr><tr><td>MQ</td><td>MQ, Glutec</td></tr></tbody></table></div>
+<p>It can also follow readings from a Nightscout site or from another app's HTTP API.</p>
+<blockquote><p>Support for each sensor is community work. It can change or stop working when a manufacturer updates firmware, protocols or online services.</p></blockquote>
+<h2 id="more-than-one-sensor">More than one sensor</h2>
+<p>Several sensors can run at the same time. An optional handover mode starts the next sensor when the current one reaches its official end.</p>
+<h2 id="fingerstick-meters">Fingerstick meters</h2>
+<p>Bluetooth fingerstick meters can log their readings straight into the journal.</p>
+<h2 id="when-a-sensor-doesn-t-work">When a sensor doesn't work</h2>
+<p>Open an <a href="https://github.com/ctqvva/JugglucoNG/issues">issue</a> with the sensor model, its region, your phone model and the Glucy version. Reports with those four details get fixed much faster.</p>
+  </main>
+</div>
+</body>
+</html>

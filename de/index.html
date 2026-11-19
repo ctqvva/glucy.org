@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glucy · Open-Source-Glukosemonitoring für Android</title>
+<meta name="description" content="Glucy liest Sensoren zur kontinuierlichen Glukosemessung direkt auf Android aus: Libre, Dexcom, Sibionics und weitere. Open Source, früher JugglucoNG.">
+<meta name="theme-color" content="#141E3F">
+<meta property="og:title" content="Glucy">
+<meta property="og:description" content="Kontinuierliches Glukosemonitoring für Android, Open Source.">
+<meta property="og:image" content="https://glucy.org/assets/social-preview.png">
+<meta property="og:url" content="https://glucy.org/de/">
+<link rel="alternate" hreflang="en" href="https://glucy.org/">
+<link rel="alternate" hreflang="de" href="https://glucy.org/de/">
+<link rel="alternate" hreflang="fr" href="https://glucy.org/fr/">
+<link rel="alternate" hreflang="ru" href="https://glucy.org/ru/">
+<link rel="alternate" hreflang="x-default" href="https://glucy.org/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<script type="application/json" id="strings">{"Phone": "Telefon", "Wear OS": "Wear OS", "Second installation": "Zweitinstallation", "Wear OS, second installation": "Wear OS, Zweitinstallation", "Install on the watch": "Auf der Uhr installieren", "A separate phone app with its own data": "Eine separate Telefon-App mit eigenen Daten", "The matching separate app on a watch": "Die passende separate App für die Uhr", "Released {date} · Android 8.0 or newer": "Veröffentlicht am {date} · Android 8.0 oder neuer", "Nightly · {date}": "Nightly · {date}", "Copied": "Kopiert", "MB": "MB", "Example data": "Beispieldaten"}</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+
+<header class="wrap top bare">
+  <nav aria-label="Site">
+    <a href="#download">Download</a>
+    <a href="../docs/">Doku</a>
+    <a href="https://github.com/ctqvva/JugglucoNG">GitHub</a>
+    <details class="lang"><summary aria-label="Sprache">DE</summary><div><a href="../" lang="en" hreflang="en">English</a><a href="../de/" lang="de" hreflang="de" aria-current="true">Deutsch</a><a href="../fr/" lang="fr" hreflang="fr">Français</a><a href="../ru/" lang="ru" hreflang="ru">Русский</a></div></details>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="intro">
+      <h1 class="lockup">
+        <img class="badge" src="../assets/icon.svg" alt="" width="72" height="72">
+        <picture>
+          <source srcset="../assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
+          <img class="word" src="../assets/wordmark-on-dark.svg" alt="Glucy" width="385" height="144">
+        </picture>
+      </h1>
+      <p class="say"><strong>Eine Open-Source-App für Glukosemonitoring auf Android.</strong> Sie liest Libre, Dexcom, Sibionics und sieben weitere Sensorfamilien selbst aus und speichert die Werte auf deinem Telefon. Früher JugglucoNG.</p>
+    </div>
+    <div class="cta">
+      <a class="btn primary" id="hero-dl" href="#download">Für Android herunterladen <small>APK</small></a>
+      <a class="btn" href="../docs/">Dokumentation lesen</a>
+    </div>
+  </div>
+
+  <figure class="chart">
+    <div class="readout">
+      <div class="val"><b id="val">6.4</b><span id="arrow">→</span></div>
+      <div class="units" role="group" aria-label="Glukoseeinheit">
+        <button type="button" id="unit-mmol" data-unit="mmol" aria-pressed="true">mmol/L</button>
+        <button type="button" id="unit-mgdl" data-unit="mgdl" aria-pressed="false">mg/dL</button>
+      </div>
+    </div>
+    <svg id="chart" role="img" aria-label="Beispielhafter Glukoseverlauf der letzten zwölf Stunden, der Zielbereich ist hinterlegt"></svg>
+  </figure>
+</section>
+
+<div class="wrap">
+
+<section class="sec" id="download">
+  <h2>Download</h2>
+  <div class="stack">
+    <div class="dl-main">
+      <p class="label">Aktuelle Version</p>
+      <p class="ver" id="dl-ver">Glucy für Android</p>
+      <a class="btn primary" id="dl-phone" href="https://github.com/ctqvva/JugglucoNG/releases/latest">APK herunterladen <small>Telefon</small></a>
+      <p class="note"><span id="dl-meta">Android 8.0 oder neuer</span> · <a id="dl-notes" href="https://github.com/ctqvva/JugglucoNG/releases/latest">Versionshinweise</a></p>
+      <p class="hash" id="dl-hash" hidden><span class="label">SHA-256</span> <code id="dl-sha"></code> <button type="button" class="chip" id="dl-copy">Kopieren</button></p>
+    </div>
+
+    <table class="builds" id="dl-others">
+      <caption class="label">Weitere Builds dieser Version</caption>
+      <tbody>
+        <tr><th scope="row">Wear OS, Zweitinstallation</th><td class="why">Uhren-App und eine separate zweite Telefon-App</td><td><a href="https://github.com/ctqvva/JugglucoNG/releases/latest">Auf GitHub</a></td></tr>
+      </tbody>
+    </table>
+
+    <table class="builds" id="dl-nightly" hidden>
+      <caption class="label" id="dl-nightly-cap">Nightly</caption>
+      <tbody></tbody>
+    </table>
+
+    <p class="note">Öffne die APK auf dem Telefon und erlaube die Installation aus dem Browser, falls Android nachfragt. Die passende APK aktualisiert eine vorhandene Installation und behält deren Daten. Nightlys sind Testbuilds mit den neuesten Änderungen. <a href="../docs/install/">Installationsanleitung</a></p>
+  </div>
+</section>
+
+<section class="sec" id="sensors">
+  <h2>Sensoren</h2>
+  <div class="stack">
+    <dl class="sensors">
+      <div><dt>Abbott FreeStyle</dt><dd>Libre · 2 · 2+ · 3 · 3+</dd></div>
+      <div><dt>Dexcom</dt><dd>G7 · ONE+</dd></div>
+      <div><dt>Sibionics</dt><dd>GS1 (EU, CN, Hematonix) · 2</dd></div>
+      <div><dt>AiDex</dt><dd>X · LinX</dd></div>
+      <div><dt>Sinocare iCan</dt><dd>i3 · i6</dd></div>
+      <div><dt>CareSens</dt><dd>Air</dd></div>
+      <div><dt>Accu-Chek</dt><dd>SmartGuide</dd></div>
+      <div><dt>Ottai</dt><dd>Ottai · SyAi</dd></div>
+      <div><dt>Anytime</dt><dd>Anytime · Yuwell</dd></div>
+      <div><dt>MQ</dt><dd>MQ · Glutec</dd></div>
+      <div><dt>Follower</dt><dd>Nightscout · HTTP API</dd></div>
+      <div><dt>Blutzuckermessgeräte</dt><dd>Bluetooth, ins Tagebuch</dd></div>
+    </dl>
+    <p class="note">Mehrere Sensoren können gleichzeitig laufen, und der nächste kann übernehmen, wenn der aktuelle abläuft. Die Sensorunterstützung ist Community-Arbeit und kann ausfallen, wenn ein Hersteller Firmware oder Dienste ändert. <a href="../docs/sensors/">Hinweise zu Sensoren</a></p>
+  </div>
+</section>
+
+<section class="sec" id="features">
+  <h2>Was es kann</h2>
+  <div class="feats">
+    <div><h3>Zeigt den Wert überall</h3><p>Dashboard mit Trend und Delta, Diagramm in der Benachrichtigung, Always-on-Display, schwebendes Overlay, Widgets und eine Wear-OS-App.</p></div>
+    <div><h3>Alarme nach deinen Regeln</h3><p>Niedrig und hoch nach Tageszeit, Änderungsrate, Vorhersage, Signalverlust und Sensorablauf. Gesprochen, verzögert oder zuerst mit Vibration.</p></div>
+    <div><h3>Tagebuch und Insulin</h3><p>Lebensmittelbibliothek mit Barcode-Suche, Dosisrechner sowie aktives Insulin und aktive Kohlenhydrate im Zeitverlauf.</p></div>
+    <div><h3>Vorhersage</h3><p>Eine Simulation von Glukose, Insulin und Mahlzeiten direkt auf dem Gerät, mit anpassbaren Modellprofilen.</p></div>
+    <div><h3>Nightscout in beide Richtungen</h3><p>Werte und Behandlungen hochladen, einer entfernten Seite folgen und IOB und COB mit ihr austauschen.</p></div>
+    <div><h3>Deine Daten bleiben portabel</h3><p>Lokale Datenbank mit Export und Import, Health Connect, Broadcasts für andere Apps, Webhooks und Klonen von Telefon zu Telefon ohne Konto.</p></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Bevor du dich darauf verlässt</h2>
+  <div class="caution">
+    <p class="label">Experimentell · kein Medizinprodukt</p>
+    <p>Glucy kann falsche, verspätete oder fehlende Werte anzeigen. Verwende es nicht als einzige Grundlage für Dosierungen oder andere Therapieentscheidungen. Prüfe wichtige Werte mit dem System des Herstellers oder einer Blutzuckermessung.</p>
+  </div>
+</section>
+
+<footer>
+  <p>GPL-3.0. Fork von <a href="https://github.com/j-kaltes/Juggluco">Juggluco</a> von Jaap Korthals Altes. Entwickelt von <a href="https://github.com/ctqvva">ctqvva</a> und Mitwirkenden.</p>
+  <p><a href="https://github.com/ctqvva/JugglucoNG" rel="me">GitHub</a> · <a href="https://github.com/ctqvva/JugglucoNG/discussions" rel="me">Diskussionen</a> · <a href="https://github.com/ctqvva/JugglucoNG/issues">Problem melden</a></p>
+</footer>
+</div>
+</main>
+</body>
+</html>
