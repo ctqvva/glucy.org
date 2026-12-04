@@ -12,88 +12,178 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
   };
 
-  /* ---- Hero chart: a made-up day, drawn on the viewer's clock ---- */
+  /* ---- Interactive dashboard: a fixed fictional evening, never live sensor data ---- */
   const svg = $("chart");
   if (svg) {
-    const MGDL = 18.016, LOW = 3.9, HIGH = 10, MIN = 3, MAX = 13, HOURS = 12;
+    const MGDL = 18.016;
+    const DAY_END = 22 * 60 + 30;
+    const STEP = 5;
+    const TOTAL = 24 * 60 / STEP;
+    const DINNER = TOTAL - (DAY_END - (18 * 60 + 35)) / STEP;
+    // The sample's dinner has a deliberately visible second rise. Control points are fictional.
+    const anchors = [[0, 6.7], [45, 6.2], [95, 5.3], [118, 5.8], [136, 8.5],
+      [160, 6.4], [186, 6.0], [205, 7.8], [222, 6.8], [243, 6.4], [249, 7.1],
+      [254, 8.9], [262, 8.2], [267, 9.5], [273, 8.8], [282, 7.2], [288, 7.1]];
+    const data = Array.from({ length: TOTAL + 1 }, (_, idx) => {
+      const cursor = anchors.findIndex(([i]) => i >= idx);
+      if (cursor === 0) return anchors[0][1];
+      const [[a, v], [b, w]] = anchors.slice(cursor - 1, cursor + 1);
+      const f = (idx - a) / (b - a);
+      return v + (w - v) * f * f * (3 - 2 * f)
+        + Math.sin(idx * 1.22) * Math.sin(Math.PI * f) * .075;
+    });
     let unit = store.get("unit") === "mgdl" ? "mgdl" : "mmol";
-
-    const meal = (h, at, amp) => {
-      const x = ((h - at) % 24 + 24) % 24 / 0.95;
-      return amp * x * Math.exp(1 - x);
+    let hours = 6;
+    let selected = TOTAL;
+    let range = null;
+    let playing = false;
+    let dragging = false;
+    let frame = 0;
+    let timer = 0;
+    const units = [...document.querySelectorAll(".dashboard .units button")];
+    const hourButtons = [...document.querySelectorAll(".demo-ranges button")];
+    const scrub = $("demo-scrub");
+    const play = $("demo-play");
+    const num = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const fmt = (v) => unit === "mgdl" ? String(Math.round(v * MGDL)) : num.format(v);
+    const unitLabel = () => unit === "mgdl" ? "mg/dL" : "mmol/L";
+    const timestamp = (i) => {
+      const minutes = (DAY_END - (TOTAL - i) * STEP + 24 * 60) % (24 * 60);
+      return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
     };
-    const glucose = (h) =>
-      5.5 + 0.45 * Math.sin((h - 3) / 24 * 2 * Math.PI)
-      + meal(h, 7.5, 3.1) + meal(h, 13, 2.5) + meal(h, 19.5, 4.4)
-      + 0.14 * Math.sin(h * 5.3) + 0.09 * Math.sin(h * 11.7 + 1);
-
-    const now = new Date();
-    const nowH = now.getHours() + now.getMinutes() / 60;
-    const fmt = (v) => unit === "mgdl" ? String(Math.round(v * MGDL))
-      : v.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const el = (name, attrs, text) => {
+    const node = (name, attrs = {}, label, parent = svg) => {
       const n = document.createElementNS("http://www.w3.org/2000/svg", name);
-      for (const k in attrs) n.setAttribute(k, attrs[k]);
-      if (text != null) n.textContent = text;
-      svg.appendChild(n);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (label != null) n.textContent = label;
+      parent.appendChild(n);
       return n;
     };
-
-    let animate = true;
+    const display = () => {
+      const slope = data[selected] - data[Math.max(0, selected - 3)];
+      const arrow = slope > .8 ? "↑" : slope > .3 ? "↗" : slope < -.8 ? "↓" : slope < -.3 ? "↘" : "→";
+      $("val").textContent = fmt(data[selected]);
+      $("arrow").textContent = arrow;
+      $("reading-unit").textContent = unitLabel();
+      $("sample-time").textContent = timestamp(selected);
+      $("reading-label").textContent = t(selected === TOTAL ? "Latest reading" : "Sample reading");
+      scrub.value = selected;
+      scrub.setAttribute("aria-valuetext", `${timestamp(selected)} · ${fmt(data[selected])} ${unitLabel()}`);
+      if (range) range.setMarker(selected);
+    };
     const draw = () => {
-      const W = svg.clientWidth, H = svg.clientHeight;
+      const W = svg.clientWidth;
+      const H = svg.clientHeight;
       if (!W || !H) return;
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.replaceChildren();
-      const narrow = W < 700;
-      const pad = narrow ? 16 : Math.max(16, (W - 1180) / 2 + Math.min(48, W * 0.04));
-      const endX = narrow ? W - 30 : W - pad - Math.min(300, W * 0.24);
-      const top = 14, bottom = H - 26;
-      const y = (v) => bottom - (v - MIN) / (MAX - MIN) * (bottom - top);
-      const x = (hAgo) => endX - hAgo / HOURS * endX;
-
-      el("rect", { class: "target", x: 0, y: y(HIGH), width: W, height: y(LOW) - y(HIGH) });
-      for (const v of [LOW, HIGH]) {
-        el("line", { class: "grid", x1: 0, x2: W, y1: y(v), y2: y(v) });
-        el("text", { x: pad, y: y(v) - 6 }, fmt(v));
+      const start = TOTAL - hours * 60 / STEP;
+      const left = 2, right = W - 44, top = 14, bottom = H - 25;
+      const x = (i) => left + (i - start) / (TOTAL - start) * (right - left);
+      const y = (v) => bottom - (v - 3.2) / 8.1 * (bottom - top);
+      const defs = node("defs");
+      const gradient = node("linearGradient", { id: "demo-trace-fill", x1: 0, x2: 0, y1: 0, y2: 1 }, null, defs);
+      node("stop", { offset: 0, "stop-color": "var(--trace)", "stop-opacity": .17 }, null, gradient);
+      node("stop", { offset: 1, "stop-color": "var(--trace)", "stop-opacity": .01 }, null, gradient);
+      node("rect", { class: "target-band", x: left, y: y(10), width: right - left, height: y(3.9) - y(10) });
+      for (const v of [3.9, 7, 10]) {
+        node("line", { class: "axis-line", x1: left, x2: right, y1: y(v), y2: y(v) });
+        node("text", { class: "axis-label", x: right + 11, y: y(v) + 3 }, fmt(v));
       }
-      const cap = el("text", { class: "cap", x: pad, y: H - 8 }, t("Example data").toLocaleUpperCase(lang));
-      const capEnd = pad + cap.getComputedTextLength() + 40;
-      for (let k = 0; k <= HOURS; k++) {
-        const hAgo = k + now.getMinutes() / 60;
-        const hour = ((now.getHours() - k) % 24 + 24) % 24;
-        if (hAgo > HOURS || hour % 3 || x(hAgo) < capEnd) continue;
-        el("line", { class: "grid", x1: x(hAgo), x2: x(hAgo), y1: bottom, y2: bottom + 5 });
-        el("text", { x: x(hAgo), y: H - 8, "text-anchor": "middle" }, String(hour).padStart(2, "0") + ":00");
+      const cols = W < 450 ? 3 : 4;
+      for (let i = 0; i <= cols; i++) {
+        const index = Math.round(start + (TOTAL - start) * i / cols);
+        node("text", { class: "axis-label", x: x(index), y: H - 3, "text-anchor": i === 0 ? "start" : "middle" }, timestamp(index));
       }
-
-      let d = "";
-      for (let m = HOURS * 60 + 30; m >= 0; m -= 5) {
-        d += (d ? "L" : "M") + x(m / 60).toFixed(1) + " " + y(glucose(nowH - m / 60)).toFixed(1);
+      const path = data.slice(start).map((v, i) => `${i ? "L" : "M"}${x(start + i).toFixed(2)},${y(v).toFixed(2)}`).join("");
+      node("path", { class: "area", d: path + `L${right},${bottom}L${left},${bottom}Z` });
+      node("path", { class: "trace", d: path });
+      if (DINNER >= start) {
+        const dx = x(DINNER), dy = y(data[DINNER]);
+        const labelLeft = right - dx < 78;
+        const event = node("g");
+        node("title", {}, `${t("Journal")}: ${t("Pizza")} · ${timestamp(DINNER)}`, event);
+        node("line", { class: "journal-guide", x1: dx, x2: dx, y1: dy + 6, y2: bottom - 4 }, null, event);
+        node("circle", { class: "journal-marker", cx: dx, cy: dy, r: 4.5 }, null, event);
+        node("text", { class: "journal-label", x: dx + (labelLeft ? -8 : 8), y: bottom - 4,
+          "text-anchor": labelLeft ? "end" : "start" }, t("Pizza"), event);
       }
-      el("path", { class: "trace" + (animate ? " draw" : ""), d, pathLength: 1 });
-
-      const v = glucose(nowH), cy = y(v);
-      const g = el("g", { class: animate ? "pop" : "" });
-      for (const [cls, r] of [["s-rim", 17], ["s-body", 14.5], ["s-dot", 4.5]]) {
-        g.appendChild(el("circle", { class: cls, cx: endX, cy, r }));
+      const guide = node("line", { class: "cursor-guide", y1: top, y2: bottom });
+      const cursor = node("g");
+      for (const [cls, radius] of [["cursor-shell", 10], ["cursor-ring", 6.8], ["cursor-center", 2.45]]) {
+        node("circle", { class: cls, r: radius }, null, cursor);
       }
-
-      const slope = (v - glucose(nowH - 0.25)) / 15;
-      const arrow = slope > 0.06 ? "↑" : slope > 0.025 ? "↗" : slope < -0.06 ? "↓" : slope < -0.025 ? "↘" : "→";
-      $("val").textContent = fmt(v);
-      $("arrow").textContent = arrow;
-      for (const b of document.querySelectorAll(".units button")) {
-        b.setAttribute("aria-pressed", String(b.dataset.unit === unit));
-      }
-      animate = false;
+      range = {
+        x: left, right, start,
+        setMarker(i) {
+          const cx = x(i);
+          for (const attr of ["x1", "x2"]) guide.setAttribute(attr, cx);
+          cursor.setAttribute("transform", `translate(${cx} ${y(data[i])})`);
+        }
+      };
+      scrub.min = start;
+      scrub.max = TOTAL;
+      display();
     };
-
-    for (const b of document.querySelectorAll(".units button")) {
-      b.addEventListener("click", () => { unit = b.dataset.unit; store.set("unit", unit); draw(); });
+    const togglePlayback = (next) => {
+      clearInterval(timer);
+      playing = next;
+      play.dataset.playing = String(playing);
+      $("demo-play-label").textContent = t(playing ? "Pause" : "Replay");
+      if (playing) {
+        if (selected === TOTAL) selected = Number(scrub.min);
+        display();
+        timer = setInterval(() => {
+          selected = Math.min(TOTAL, selected + 1);
+          display();
+          if (selected === TOTAL) togglePlayback(false);
+        }, 155);
+      }
+    };
+    const select = (i) => {
+      togglePlayback(false);
+      selected = Math.max(Number(scrub.min), Math.min(TOTAL, i));
+      display();
+    };
+    const selectAt = (e) => {
+      if (!range) return;
+      const x = e.clientX - svg.getBoundingClientRect().left;
+      select(Math.round(range.start + (x - range.x) / (range.right - range.x) * (TOTAL - range.start)));
+    };
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      dragging = true;
+      svg.setPointerCapture(e.pointerId);
+      selectAt(e);
+    });
+    svg.addEventListener("pointermove", (e) => { if (dragging && e.isPrimary) selectAt(e); });
+    svg.addEventListener("lostpointercapture", () => { dragging = false; });
+    scrub.addEventListener("input", () => select(Number(scrub.value)));
+    play.addEventListener("click", () => togglePlayback(!playing));
+    for (const button of hourButtons) {
+      button.addEventListener("click", () => {
+        togglePlayback(false);
+        hours = Number(button.dataset.hours);
+        selected = Math.max(selected, TOTAL - hours * 60 / STEP);
+        for (const b of hourButtons) b.setAttribute("aria-pressed", String(b === button));
+        draw();
+      });
     }
-    let raf = 0;
-    addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); });
+    const displayUnitButtons = () => {
+      for (const b of units) b.setAttribute("aria-pressed", String(b.dataset.unit === unit));
+    };
+    for (const b of units) b.addEventListener("click", () => {
+      unit = b.dataset.unit;
+      store.set("unit", unit);
+      displayUnitButtons();
+      draw();
+    });
+    displayUnitButtons();
+    svg.removeAttribute("hidden");
+    document.querySelector(".dashboard .units").hidden = false;
+    document.querySelector(".demo-controls").hidden = false;
+    const queueDraw = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
+    if (typeof ResizeObserver === "function") new ResizeObserver(queueDraw).observe(svg);
+    else addEventListener("resize", queueDraw);
     draw();
   }
 

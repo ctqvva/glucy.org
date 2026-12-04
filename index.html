@@ -18,12 +18,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
-<script type="application/json" id="strings">{}</script>
+<script type="application/json" id="strings">{"Latest reading": "Latest reading", "Replay": "Replay", "Pause": "Pause", "Pizza": "Pizza", "Journal": "Journal", "Sample reading": "Sample reading", "Example data": "Example data"}</script>
 <script src="site.js" defer></script>
 </head>
-<body>
+<body class="landing">
 
-<header class="wrap top bare">
+<header class="wrap top landing-top">
+  <a class="brand landing-brand" href="./" aria-label="Glucy">
+    <img src="assets/icon.svg" width="36" height="36" alt="">
+    <picture><source srcset="assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
+      <img class="nav-wordmark" src="assets/wordmark-on-dark.svg" width="71" height="27" alt="Glucy"></picture>
+  </a>
   <nav aria-label="Site">
     <a href="#download">Download</a>
     <a href="docs/">Docs</a>
@@ -36,31 +41,53 @@
 <section class="hero">
   <div class="wrap">
     <div class="intro">
-      <h1 class="lockup">
-        <img class="badge" src="assets/icon.svg" alt="" width="72" height="72">
-        <picture>
-          <source srcset="assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
-          <img class="word" src="assets/wordmark-on-dark.svg" alt="Glucy" width="385" height="144">
-        </picture>
-      </h1>
-      <p class="say"><strong>An open-source glucose monitoring app for Android.</strong> It reads Libre, Dexcom, Sibionics and seven more sensor families itself, and keeps the readings on your phone. Formerly JugglucoNG.</p>
-    </div>
-    <div class="cta">
-      <a class="btn primary" id="hero-dl" href="#download">Download for Android <small>APK</small></a>
-      <a class="btn" href="docs/">Read the docs</a>
-    </div>
-  </div>
-
-  <figure class="chart">
-    <div class="readout">
-      <div class="val"><b id="val">6.4</b><span id="arrow">→</span></div>
-      <div class="units" role="group" aria-label="Glucose unit">
-        <button type="button" id="unit-mmol" data-unit="mmol" aria-pressed="true">mmol/L</button>
-        <button type="button" id="unit-mgdl" data-unit="mgdl" aria-pressed="false">mg/dL</button>
+      <p class="label hero-kicker">Open source · Formerly JugglucoNG</p>
+      <h1>Your glucose, on your terms.</h1>
+      <p class="say">Read supported glucose sensors directly on Android. See your trends, set your alerts, and keep your readings on your phone.</p>
+      <div class="cta">
+        <a class="btn primary" id="hero-dl" href="#download">Download for Android <small>APK</small></a>
+        <a class="btn" href="docs/">Read the docs</a>
       </div>
     </div>
-    <svg id="chart" role="img" aria-label="Example glucose trace for the last twelve hours, with the target range shaded"></svg>
-  </figure>
+
+    <figure class="dashboard" aria-labelledby="demo-title">
+      <figcaption class="demo-caption">
+        <span id="demo-title">Dashboard demo</span>
+        <span class="demo-badge"><span aria-hidden="true"></span>Example data</span>
+      </figcaption>
+      <div class="demo-reading">
+        <div>
+          <div class="demo-reading-label"><span id="reading-label">Latest reading</span><span id="sample-time">22:30</span></div>
+          <div class="demo-number"><b id="val">7.1</b><span id="arrow">→</span><span id="reading-unit">mmol/L</span></div>
+        </div>
+        <div class="units" role="group" aria-label="Glucose unit" hidden>
+          <button type="button" data-unit="mmol" aria-pressed="true">mmol/L</button>
+          <button type="button" data-unit="mgdl" aria-pressed="false">mg/dL</button>
+        </div>
+      </div>
+      <div class="demo-plot">
+        <svg id="chart" role="img" aria-label="Example data" hidden></svg>
+        <noscript><svg class="demo-static" viewBox="0 0 540 192" aria-label="Example data" role="img"><path d="M0 128H540M0 70H540" stroke="currentColor" opacity=".14"/><path d="M0 126Q25 124 55 130T111 116T167 123Q195 132 223 134T279 103T335 60T391 92T447 81T503 114T540 112" fill="none" stroke="#7197ff" stroke-width="3"/><circle cx="503" cy="114" r="10" fill="#eff3fc"/><circle cx="503" cy="114" r="6.8" fill="none" stroke="#9eacd1"/><circle cx="503" cy="114" r="2.4" fill="#131b37"/></svg></noscript>
+      </div>
+      <div class="demo-controls" hidden>
+        <label class="sr-only" for="demo-scrub">Scrub the glucose trace</label>
+        <input id="demo-scrub" type="range" min="0" max="72" value="72" step="1">
+        <div class="demo-actions">
+          <div class="demo-ranges" role="group" aria-label="Chart range">
+            <button type="button" data-hours="3" aria-pressed="false">3h</button>
+            <button type="button" data-hours="6" aria-pressed="true">6h</button>
+            <button type="button" data-hours="12" aria-pressed="false">12h</button>
+            <button type="button" data-hours="24" aria-pressed="false">24h</button>
+          </div>
+          <button class="demo-play" id="demo-play" type="button">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="play-icon" d="M5 3.5 12 8l-7 4.5z"/><path class="pause-icon" d="M5 4h2v8H5zM9 4h2v8H9z"/></svg>
+            <span id="demo-play-label">Replay</span>
+          </button>
+        </div>
+        <p class="demo-hint" id="demo-hint">Drag across the trace or use the timeline.</p>
+      </div>
+    </figure>
+  </div>
 </section>
 
 <div class="wrap">

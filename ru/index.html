@@ -18,12 +18,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
-<script type="application/json" id="strings">{"Phone": "Телефон", "Wear OS": "Wear OS", "Second installation": "Вторая установка", "Wear OS, second installation": "Wear OS, вторая установка", "Install on the watch": "Устанавливается на часы", "A separate phone app with its own data": "Отдельное приложение для телефона со своими данными", "The matching separate app on a watch": "Парное отдельное приложение для часов", "Released {date} · Android 8.0 or newer": "Выпущено {date} · Android 8.0 или новее", "Nightly · {date}": "Ночная сборка · {date}", "Copied": "Скопировано", "MB": "МБ", "Example data": "Пример данных"}</script>
+<script type="application/json" id="strings">{"Phone": "Телефон", "Wear OS": "Wear OS", "Second installation": "Вторая установка", "Wear OS, second installation": "Wear OS, вторая установка", "Install on the watch": "Устанавливается на часы", "A separate phone app with its own data": "Отдельное приложение для телефона со своими данными", "The matching separate app on a watch": "Парное отдельное приложение для часов", "Released {date} · Android 8.0 or newer": "Выпущено {date} · Android 8.0 или новее", "Nightly · {date}": "Ночная сборка · {date}", "Copied": "Скопировано", "MB": "МБ", "Example data": "Пример данных", "Latest reading": "Последнее показание", "Replay": "Повторить", "Pause": "Пауза", "Pizza": "Пицца", "Journal": "Дневник", "Sample reading": "Пример показания"}</script>
 <script src="../site.js" defer></script>
 </head>
-<body>
+<body class="landing">
 
-<header class="wrap top bare">
+<header class="wrap top landing-top">
+  <a class="brand landing-brand" href="./" aria-label="Glucy">
+    <img src="../assets/icon.svg" width="36" height="36" alt="">
+    <picture><source srcset="../assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
+      <img class="nav-wordmark" src="../assets/wordmark-on-dark.svg" width="71" height="27" alt="Glucy"></picture>
+  </a>
   <nav aria-label="Site">
     <a href="#download">Скачать</a>
     <a href="../docs/">Документация</a>
@@ -36,31 +41,53 @@
 <section class="hero">
   <div class="wrap">
     <div class="intro">
-      <h1 class="lockup">
-        <img class="badge" src="../assets/icon.svg" alt="" width="72" height="72">
-        <picture>
-          <source srcset="../assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
-          <img class="word" src="../assets/wordmark-on-dark.svg" alt="Glucy" width="385" height="144">
-        </picture>
-      </h1>
-      <p class="say"><strong>Открытое приложение для мониторинга глюкозы на Android.</strong> Оно само читает Libre, Dexcom, Sibionics и ещё семь семейств датчиков и хранит показания на вашем телефоне. Раньше называлось JugglucoNG.</p>
-    </div>
-    <div class="cta">
-      <a class="btn primary" id="hero-dl" href="#download">Скачать для Android <small>APK</small></a>
-      <a class="btn" href="../docs/">Открыть документацию</a>
-    </div>
-  </div>
-
-  <figure class="chart">
-    <div class="readout">
-      <div class="val"><b id="val">6.4</b><span id="arrow">→</span></div>
-      <div class="units" role="group" aria-label="Единицы глюкозы">
-        <button type="button" id="unit-mmol" data-unit="mmol" aria-pressed="true">ммоль/л</button>
-        <button type="button" id="unit-mgdl" data-unit="mgdl" aria-pressed="false">мг/дл</button>
+      <p class="label hero-kicker">Открытый код · Ранее JugglucoNG</p>
+      <h1>Ваш сахар. Ваши правила.</h1>
+      <p class="say">Считывайте данные совместимых сенсоров прямо на Android. Следите за тенденциями, настройте оповещения и храните показания на телефоне.</p>
+      <div class="cta">
+        <a class="btn primary" id="hero-dl" href="#download">Скачать для Android <small>APK</small></a>
+        <a class="btn" href="../docs/">Открыть документацию</a>
       </div>
     </div>
-    <svg id="chart" role="img" aria-label="Пример графика глюкозы за последние двенадцать часов, целевой диапазон выделен"></svg>
-  </figure>
+
+    <figure class="dashboard" aria-labelledby="demo-title">
+      <figcaption class="demo-caption">
+        <span id="demo-title">Демо главного экрана</span>
+        <span class="demo-badge"><span aria-hidden="true"></span>Пример данных</span>
+      </figcaption>
+      <div class="demo-reading">
+        <div>
+          <div class="demo-reading-label"><span id="reading-label">Последнее показание</span><span id="sample-time">22:30</span></div>
+          <div class="demo-number"><b id="val">7,1</b><span id="arrow">→</span><span id="reading-unit">mmol/L</span></div>
+        </div>
+        <div class="units" role="group" aria-label="Единица глюкозы" hidden>
+          <button type="button" data-unit="mmol" aria-pressed="true">mmol/L</button>
+          <button type="button" data-unit="mgdl" aria-pressed="false">mg/dL</button>
+        </div>
+      </div>
+      <div class="demo-plot">
+        <svg id="chart" role="img" aria-label="Пример данных" hidden></svg>
+        <noscript><svg class="demo-static" viewBox="0 0 540 192" aria-label="Пример данных" role="img"><path d="M0 128H540M0 70H540" stroke="currentColor" opacity=".14"/><path d="M0 126Q25 124 55 130T111 116T167 123Q195 132 223 134T279 103T335 60T391 92T447 81T503 114T540 112" fill="none" stroke="#7197ff" stroke-width="3"/><circle cx="503" cy="114" r="10" fill="#eff3fc"/><circle cx="503" cy="114" r="6.8" fill="none" stroke="#9eacd1"/><circle cx="503" cy="114" r="2.4" fill="#131b37"/></svg></noscript>
+      </div>
+      <div class="demo-controls" hidden>
+        <label class="sr-only" for="demo-scrub">Просмотреть график глюкозы</label>
+        <input id="demo-scrub" type="range" min="0" max="72" value="72" step="1">
+        <div class="demo-actions">
+          <div class="demo-ranges" role="group" aria-label="Период">
+            <button type="button" data-hours="3" aria-pressed="false">3h</button>
+            <button type="button" data-hours="6" aria-pressed="true">6h</button>
+            <button type="button" data-hours="12" aria-pressed="false">12h</button>
+            <button type="button" data-hours="24" aria-pressed="false">24h</button>
+          </div>
+          <button class="demo-play" id="demo-play" type="button">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="play-icon" d="M5 3.5 12 8l-7 4.5z"/><path class="pause-icon" d="M5 4h2v8H5zM9 4h2v8H9z"/></svg>
+            <span id="demo-play-label">Повторить</span>
+          </button>
+        </div>
+        <p class="demo-hint" id="demo-hint">Проведите по графику или используйте шкалу времени.</p>
+      </div>
+    </figure>
+  </div>
 </section>
 
 <div class="wrap">
