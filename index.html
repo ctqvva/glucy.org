@@ -21,14 +21,9 @@
 <script type="application/json" id="strings">{"Latest reading": "Latest reading", "Replay": "Replay", "Pause": "Pause", "Pizza": "Pizza", "Journal": "Journal", "Sample reading": "Sample reading", "Example data": "Example data"}</script>
 <script src="site.js" defer></script>
 </head>
-<body class="landing">
+<body>
 
-<header class="wrap top landing-top">
-  <a class="brand landing-brand" href="./" aria-label="Glucy">
-    <img src="assets/icon.svg" width="36" height="36" alt="">
-    <picture><source srcset="assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
-      <img class="nav-wordmark" src="assets/wordmark-on-dark.svg" width="71" height="27" alt="Glucy"></picture>
-  </a>
+<header class="wrap top bare">
   <nav aria-label="Site">
     <a href="#download">Download</a>
     <a href="docs/">Docs</a>
@@ -38,32 +33,37 @@
 </header>
 
 <main>
-<section class="hero">
+<section class="hero hero-showcase">
   <div class="wrap">
     <div class="intro">
-      <p class="label hero-kicker">Open source · Formerly JugglucoNG</p>
-      <h1>Your glucose, on your terms.</h1>
-      <p class="say">Read supported glucose sensors directly on Android. See your trends, set your alerts, and keep your readings on your phone.</p>
+      <h1 class="lockup">
+        <img class="badge" src="assets/icon.svg" alt="" width="72" height="72">
+        <picture>
+          <source srcset="assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
+          <img class="word" src="assets/wordmark-on-dark.svg" alt="Glucy" width="385" height="144">
+        </picture>
+      </h1>
+      <p class="say"><strong>An open-source glucose monitoring app for Android.</strong> It reads Libre, Dexcom, Sibionics and seven more sensor families itself, and keeps the readings on your phone. Formerly JugglucoNG.</p>
       <div class="cta">
-        <a class="btn primary" id="hero-dl" href="#download">Download for Android <small>APK</small></a>
-        <a class="btn" href="docs/">Read the docs</a>
-      </div>
+      <a class="btn primary" id="hero-dl" href="#download">Download for Android <small>APK</small></a>
+      <a class="btn" href="docs/">Read the docs</a>
+    </div>
     </div>
 
     <figure class="dashboard" aria-labelledby="demo-title">
       <figcaption class="demo-caption">
-        <span id="demo-title">Dashboard demo</span>
-        <span class="demo-badge"><span aria-hidden="true"></span>Example data</span>
-      </figcaption>
-      <div class="demo-reading">
-        <div>
-          <div class="demo-reading-label"><span id="reading-label">Latest reading</span><span id="sample-time">22:30</span></div>
-          <div class="demo-number"><b id="val">7.1</b><span id="arrow">→</span><span id="reading-unit">mmol/L</span></div>
-        </div>
+        <span id="demo-title" class="demo-badge"><span aria-hidden="true"></span>Example data</span>
         <div class="units" role="group" aria-label="Glucose unit" hidden>
           <button type="button" data-unit="mmol" aria-pressed="true">mmol/L</button>
           <button type="button" data-unit="mgdl" aria-pressed="false">mg/dL</button>
         </div>
+      </figcaption>
+      <div class="demo-reading">
+        <div class="demo-glucose">
+          <div class="demo-reading-label"><span id="reading-label">Latest reading</span><span id="sample-time">22:30</span></div>
+          <div class="demo-number"><b id="val">7.1</b><span id="arrow">→</span><span id="reading-unit">mmol/L</span></div>
+        </div>
+        <div class="demo-sensor"><span>Demo sensor</span><b>4 <small>/ 15</small></b><small>Sensor life</small></div>
       </div>
       <div class="demo-plot">
         <svg id="chart" role="img" aria-label="Example data" hidden></svg>
@@ -84,7 +84,21 @@
             <span id="demo-play-label">Replay</span>
           </button>
         </div>
-        <p class="demo-hint" id="demo-hint">Drag across the trace or use the timeline.</p>
+      </div>
+
+      <dl class="demo-stats" hidden>
+        <div><dt>Today</dt><dd>Example</dd></div>
+        <div><dt>Time in range</dt><dd id="demo-tir"></dd></div>
+        <div><dt>Average</dt><dd id="demo-mean"></dd></div>
+        <div><dt>GMI</dt><dd title="—">—</dd></div>
+      </dl>
+      <div class="demo-row" aria-hidden="true"><span><span id="demo-row-time">22:30</span> <b>+</b></span><strong id="demo-row-reading">7.1 →</strong></div>
+      <div class="demo-nav" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24"><path d="M4 17v-6m5 6V7m5 10V4m5 13v-8"/></svg>Statistics</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 5h14M4 10h10M4 15h5m5 3 6-7 2 2-6 7-3 1z"/></svg>Journal</span>
+        <span class=active><svg viewBox="0 0 24 24"><path d="M3 12l5-4 4 3 7-6M3 17h17"/></svg>Dashboard</span>
+        <span><svg viewBox="0 0 24 24"><path d="M9 10a4 4 0 0 0 0 5m6-5a4 4 0 0 1 0 5M6 7a8 8 0 0 0 0 11m12-11a8 8 0 0 1 0 11m-6-5h.01"/></svg>Sensors</span>
+        <span><svg viewBox="0 0 24 24"><path d="m10 3-.8 2.5-2.5 1-2.4-1.1-1.8 3 1.8 1.8v2.8l-1.8 1.8 1.8 3 2.4-1.1 2.5 1 .8 2.5h3l.8-2.5 2.5-1 2.4 1.1 1.8-3-1.8-1.8v-2.8l1.8-1.8-1.8-3-2.4 1.1-2.5-1L13 3zm2 6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>Settings</span>
       </div>
     </figure>
   </div>

@@ -21,14 +21,9 @@
 <script type="application/json" id="strings">{"Phone": "Телефон", "Wear OS": "Wear OS", "Second installation": "Вторая установка", "Wear OS, second installation": "Wear OS, вторая установка", "Install on the watch": "Устанавливается на часы", "A separate phone app with its own data": "Отдельное приложение для телефона со своими данными", "The matching separate app on a watch": "Парное отдельное приложение для часов", "Released {date} · Android 8.0 or newer": "Выпущено {date} · Android 8.0 или новее", "Nightly · {date}": "Ночная сборка · {date}", "Copied": "Скопировано", "MB": "МБ", "Example data": "Пример данных", "Latest reading": "Последнее показание", "Replay": "Повторить", "Pause": "Пауза", "Pizza": "Пицца", "Journal": "Дневник", "Sample reading": "Пример показания"}</script>
 <script src="../site.js" defer></script>
 </head>
-<body class="landing">
+<body>
 
-<header class="wrap top landing-top">
-  <a class="brand landing-brand" href="./" aria-label="Glucy">
-    <img src="../assets/icon.svg" width="36" height="36" alt="">
-    <picture><source srcset="../assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
-      <img class="nav-wordmark" src="../assets/wordmark-on-dark.svg" width="71" height="27" alt="Glucy"></picture>
-  </a>
+<header class="wrap top bare">
   <nav aria-label="Site">
     <a href="#download">Скачать</a>
     <a href="../docs/">Документация</a>
@@ -38,32 +33,37 @@
 </header>
 
 <main>
-<section class="hero">
+<section class="hero hero-showcase">
   <div class="wrap">
     <div class="intro">
-      <p class="label hero-kicker">Открытый код · Ранее JugglucoNG</p>
-      <h1>Ваш сахар. Ваши правила.</h1>
-      <p class="say">Считывайте данные совместимых сенсоров прямо на Android. Следите за тенденциями, настройте оповещения и храните показания на телефоне.</p>
+      <h1 class="lockup">
+        <img class="badge" src="../assets/icon.svg" alt="" width="72" height="72">
+        <picture>
+          <source srcset="../assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
+          <img class="word" src="../assets/wordmark-on-dark.svg" alt="Glucy" width="385" height="144">
+        </picture>
+      </h1>
+      <p class="say"><strong>Открытое приложение для мониторинга глюкозы на Android.</strong> Оно само читает Libre, Dexcom, Sibionics и ещё семь семейств датчиков и хранит показания на вашем телефоне. Раньше называлось JugglucoNG.</p>
       <div class="cta">
-        <a class="btn primary" id="hero-dl" href="#download">Скачать для Android <small>APK</small></a>
-        <a class="btn" href="../docs/">Открыть документацию</a>
-      </div>
+      <a class="btn primary" id="hero-dl" href="#download">Скачать для Android <small>APK</small></a>
+      <a class="btn" href="../docs/">Открыть документацию</a>
+    </div>
     </div>
 
     <figure class="dashboard" aria-labelledby="demo-title">
       <figcaption class="demo-caption">
-        <span id="demo-title">Демо главного экрана</span>
-        <span class="demo-badge"><span aria-hidden="true"></span>Пример данных</span>
-      </figcaption>
-      <div class="demo-reading">
-        <div>
-          <div class="demo-reading-label"><span id="reading-label">Последнее показание</span><span id="sample-time">22:30</span></div>
-          <div class="demo-number"><b id="val">7,1</b><span id="arrow">→</span><span id="reading-unit">mmol/L</span></div>
-        </div>
+        <span id="demo-title" class="demo-badge"><span aria-hidden="true"></span>Пример данных</span>
         <div class="units" role="group" aria-label="Единица глюкозы" hidden>
           <button type="button" data-unit="mmol" aria-pressed="true">mmol/L</button>
           <button type="button" data-unit="mgdl" aria-pressed="false">mg/dL</button>
         </div>
+      </figcaption>
+      <div class="demo-reading">
+        <div class="demo-glucose">
+          <div class="demo-reading-label"><span id="reading-label">Последнее показание</span><span id="sample-time">22:30</span></div>
+          <div class="demo-number"><b id="val">7,1</b><span id="arrow">→</span><span id="reading-unit">mmol/L</span></div>
+        </div>
+        <div class="demo-sensor"><span>Демо-датчик</span><b>4 <small>/ 15</small></b><small>Срок датчика</small></div>
       </div>
       <div class="demo-plot">
         <svg id="chart" role="img" aria-label="Пример данных" hidden></svg>
@@ -84,7 +84,21 @@
             <span id="demo-play-label">Повторить</span>
           </button>
         </div>
-        <p class="demo-hint" id="demo-hint">Проведите по графику или используйте шкалу времени.</p>
+      </div>
+
+      <dl class="demo-stats" hidden>
+        <div><dt>Сегодня</dt><dd>Пример</dd></div>
+        <div><dt>В диапазоне</dt><dd id="demo-tir"></dd></div>
+        <div><dt>Среднее</dt><dd id="demo-mean"></dd></div>
+        <div><dt>GMI</dt><dd title="—">—</dd></div>
+      </dl>
+      <div class="demo-row" aria-hidden="true"><span><span id="demo-row-time">22:30</span> <b>+</b></span><strong id="demo-row-reading">7.1 →</strong></div>
+      <div class="demo-nav" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24"><path d="M4 17v-6m5 6V7m5 10V4m5 13v-8"/></svg>Статистика</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 5h14M4 10h10M4 15h5m5 3 6-7 2 2-6 7-3 1z"/></svg>Дневник</span>
+        <span class=active><svg viewBox="0 0 24 24"><path d="M3 12l5-4 4 3 7-6M3 17h17"/></svg>Главная</span>
+        <span><svg viewBox="0 0 24 24"><path d="M9 10a4 4 0 0 0 0 5m6-5a4 4 0 0 1 0 5M6 7a8 8 0 0 0 0 11m12-11a8 8 0 0 1 0 11m-6-5h.01"/></svg>Датчики</span>
+        <span><svg viewBox="0 0 24 24"><path d="m10 3-.8 2.5-2.5 1-2.4-1.1-1.8 3 1.8 1.8v2.8l-1.8 1.8 1.8 3 2.4-1.1 2.5 1 .8 2.5h3l.8-2.5 2.5-1 2.4 1.1 1.8-3-1.8-1.8v-2.8l1.8-1.8-1.8-3-2.4 1.1-2.5-1L13 3zm2 6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>Настройки</span>
       </div>
     </figure>
   </div>

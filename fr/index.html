@@ -21,14 +21,9 @@
 <script type="application/json" id="strings">{"Phone": "Téléphone", "Wear OS": "Wear OS", "Second installation": "Seconde installation", "Wear OS, second installation": "Wear OS, seconde installation", "Install on the watch": "À installer sur la montre", "A separate phone app with its own data": "Une application distincte pour téléphone, avec ses propres données", "The matching separate app on a watch": "L'application distincte correspondante pour la montre", "Released {date} · Android 8.0 or newer": "Publiée le {date} · Android 8.0 ou plus récent", "Nightly · {date}": "Nightly · {date}", "Copied": "Copié", "MB": "Mo", "Example data": "Données d’exemple", "Latest reading": "Dernière mesure", "Replay": "Rejouer", "Pause": "Pause", "Pizza": "Pizza", "Journal": "Journal", "Sample reading": "Mesure d’exemple"}</script>
 <script src="../site.js" defer></script>
 </head>
-<body class="landing">
+<body>
 
-<header class="wrap top landing-top">
-  <a class="brand landing-brand" href="./" aria-label="Glucy">
-    <img src="../assets/icon.svg" width="36" height="36" alt="">
-    <picture><source srcset="../assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
-      <img class="nav-wordmark" src="../assets/wordmark-on-dark.svg" width="71" height="27" alt="Glucy"></picture>
-  </a>
+<header class="wrap top bare">
   <nav aria-label="Site">
     <a href="#download">Télécharger</a>
     <a href="../docs/">Documentation</a>
@@ -38,32 +33,37 @@
 </header>
 
 <main>
-<section class="hero">
+<section class="hero hero-showcase">
   <div class="wrap">
     <div class="intro">
-      <p class="label hero-kicker">Open source · anciennement JugglucoNG</p>
-      <h1>Votre glucose, à votre façon.</h1>
-      <p class="say">Lisez les capteurs de glucose compatibles directement sur Android. Suivez vos tendances, réglez vos alertes et gardez vos mesures sur votre téléphone.</p>
+      <h1 class="lockup">
+        <img class="badge" src="../assets/icon.svg" alt="" width="72" height="72">
+        <picture>
+          <source srcset="../assets/wordmark-on-light.svg" media="(prefers-color-scheme: light)">
+          <img class="word" src="../assets/wordmark-on-dark.svg" alt="Glucy" width="385" height="144">
+        </picture>
+      </h1>
+      <p class="say"><strong>Une application open source de suivi du glucose pour Android.</strong> Elle lit elle-même les capteurs Libre, Dexcom, Sibionics et sept autres familles, et garde les mesures sur votre téléphone. Anciennement JugglucoNG.</p>
       <div class="cta">
-        <a class="btn primary" id="hero-dl" href="#download">Télécharger pour Android <small>APK</small></a>
-        <a class="btn" href="../docs/">Lire la documentation</a>
-      </div>
+      <a class="btn primary" id="hero-dl" href="#download">Télécharger pour Android <small>APK</small></a>
+      <a class="btn" href="../docs/">Lire la documentation</a>
+    </div>
     </div>
 
     <figure class="dashboard" aria-labelledby="demo-title">
       <figcaption class="demo-caption">
-        <span id="demo-title">Démo du tableau de bord</span>
-        <span class="demo-badge"><span aria-hidden="true"></span>Données d’exemple</span>
-      </figcaption>
-      <div class="demo-reading">
-        <div>
-          <div class="demo-reading-label"><span id="reading-label">Dernière mesure</span><span id="sample-time">22:30</span></div>
-          <div class="demo-number"><b id="val">7,1</b><span id="arrow">→</span><span id="reading-unit">mmol/L</span></div>
-        </div>
+        <span id="demo-title" class="demo-badge"><span aria-hidden="true"></span>Données d’exemple</span>
         <div class="units" role="group" aria-label="Unité de glucose" hidden>
           <button type="button" data-unit="mmol" aria-pressed="true">mmol/L</button>
           <button type="button" data-unit="mgdl" aria-pressed="false">mg/dL</button>
         </div>
+      </figcaption>
+      <div class="demo-reading">
+        <div class="demo-glucose">
+          <div class="demo-reading-label"><span id="reading-label">Dernière mesure</span><span id="sample-time">22:30</span></div>
+          <div class="demo-number"><b id="val">7,1</b><span id="arrow">→</span><span id="reading-unit">mmol/L</span></div>
+        </div>
+        <div class="demo-sensor"><span>Capteur démo</span><b>4 <small>/ 15</small></b><small>Durée du capteur</small></div>
       </div>
       <div class="demo-plot">
         <svg id="chart" role="img" aria-label="Données d’exemple" hidden></svg>
@@ -84,7 +84,21 @@
             <span id="demo-play-label">Rejouer</span>
           </button>
         </div>
-        <p class="demo-hint" id="demo-hint">Faites glisser sur la courbe ou utilisez la chronologie.</p>
+      </div>
+
+      <dl class="demo-stats" hidden>
+        <div><dt>Aujourd’hui</dt><dd>Exemple</dd></div>
+        <div><dt>Dans la cible</dt><dd id="demo-tir"></dd></div>
+        <div><dt>Moyenne</dt><dd id="demo-mean"></dd></div>
+        <div><dt>GMI</dt><dd title="—">—</dd></div>
+      </dl>
+      <div class="demo-row" aria-hidden="true"><span><span id="demo-row-time">22:30</span> <b>+</b></span><strong id="demo-row-reading">7.1 →</strong></div>
+      <div class="demo-nav" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24"><path d="M4 17v-6m5 6V7m5 10V4m5 13v-8"/></svg>Statistiques</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 5h14M4 10h10M4 15h5m5 3 6-7 2 2-6 7-3 1z"/></svg>Journal</span>
+        <span class=active><svg viewBox="0 0 24 24"><path d="M3 12l5-4 4 3 7-6M3 17h17"/></svg>Accueil</span>
+        <span><svg viewBox="0 0 24 24"><path d="M9 10a4 4 0 0 0 0 5m6-5a4 4 0 0 1 0 5M6 7a8 8 0 0 0 0 11m12-11a8 8 0 0 1 0 11m-6-5h.01"/></svg>Capteurs</span>
+        <span><svg viewBox="0 0 24 24"><path d="m10 3-.8 2.5-2.5 1-2.4-1.1-1.8 3 1.8 1.8v2.8l-1.8 1.8 1.8 3 2.4-1.1 2.5 1 .8 2.5h3l.8-2.5 2.5-1 2.4 1.1 1.8-3-1.8-1.8v-2.8l1.8-1.8-1.8-3-2.4 1.1-2.5-1L13 3zm2 6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>Réglages</span>
       </div>
     </figure>
   </div>

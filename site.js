@@ -66,6 +66,8 @@
       $("reading-unit").textContent = unitLabel();
       $("sample-time").textContent = timestamp(selected);
       $("reading-label").textContent = t(selected === TOTAL ? "Latest reading" : "Sample reading");
+      $("demo-row-time").textContent = timestamp(selected);
+      $("demo-row-reading").textContent = fmt(data[selected]) + " " + arrow;
       scrub.value = selected;
       scrub.setAttribute("aria-valuetext", `${timestamp(selected)} · ${fmt(data[selected])} ${unitLabel()}`);
       if (range) range.setMarker(selected);
@@ -77,25 +79,25 @@
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.replaceChildren();
       const start = TOTAL - hours * 60 / STEP;
-      const left = 2, right = W - 44, top = 14, bottom = H - 25;
+      const left = 34, right = W - 13, top = 10, bottom = H - 23;
+      // The Today tiles stay on the sample day when the chart range changes.
+      const sample = data.slice(TOTAL - DAY_END / STEP);
+      $("demo-tir").textContent = Math.round(100 * sample.filter(v => v >= 3.9 && v <= 10).length / sample.length) + "%";
+      $("demo-mean").textContent = fmt(sample.reduce((a, v) => a + v, 0) / sample.length);
       const x = (i) => left + (i - start) / (TOTAL - start) * (right - left);
-      const y = (v) => bottom - (v - 3.2) / 8.1 * (bottom - top);
-      const defs = node("defs");
-      const gradient = node("linearGradient", { id: "demo-trace-fill", x1: 0, x2: 0, y1: 0, y2: 1 }, null, defs);
-      node("stop", { offset: 0, "stop-color": "var(--trace)", "stop-opacity": .17 }, null, gradient);
-      node("stop", { offset: 1, "stop-color": "var(--trace)", "stop-opacity": .01 }, null, gradient);
+      const y = (v) => bottom - v / 12 * (bottom - top);
       node("rect", { class: "target-band", x: left, y: y(10), width: right - left, height: y(3.9) - y(10) });
-      for (const v of [3.9, 7, 10]) {
+      for (const v of [0, 2, 4, 6, 8, 10, 12]) {
         node("line", { class: "axis-line", x1: left, x2: right, y1: y(v), y2: y(v) });
-        node("text", { class: "axis-label", x: right + 11, y: y(v) + 3 }, fmt(v));
+        node("text", { class: "axis-label", x: 0, y: y(v) + 3 }, fmt(v));
       }
       const cols = W < 450 ? 3 : 4;
       for (let i = 0; i <= cols; i++) {
         const index = Math.round(start + (TOTAL - start) * i / cols);
+        node("line", { class: "axis-line", x1: x(index), x2: x(index), y1: top, y2: bottom });
         node("text", { class: "axis-label", x: x(index), y: H - 3, "text-anchor": i === 0 ? "start" : "middle" }, timestamp(index));
       }
       const path = data.slice(start).map((v, i) => `${i ? "L" : "M"}${x(start + i).toFixed(2)},${y(v).toFixed(2)}`).join("");
-      node("path", { class: "area", d: path + `L${right},${bottom}L${left},${bottom}Z` });
       node("path", { class: "trace", d: path });
       if (DINNER >= start) {
         const dx = x(DINNER), dy = y(data[DINNER]);
@@ -181,6 +183,7 @@
     svg.removeAttribute("hidden");
     document.querySelector(".dashboard .units").hidden = false;
     document.querySelector(".demo-controls").hidden = false;
+    document.querySelector(".demo-stats").hidden = false;
     const queueDraw = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
     if (typeof ResizeObserver === "function") new ResizeObserver(queueDraw).observe(svg);
     else addEventListener("resize", queueDraw);
