@@ -253,7 +253,7 @@ footer p { max-width: 60ch; }
 .demo-plot .target-band { fill: #0c2036; }
 .demo-plot .axis-line { stroke: #aac0f01e; stroke-width: .5; }
 .demo-plot .axis-label { fill: var(--demo-text); font: 2.6cqw var(--text); }
-.demo-plot :is(.trace, .trace-range, .trace-flow) { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.demo-plot :is(.trace, .trace-range) { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .demo-plot .forecast { fill: #101e41; }
 .demo-plot .forecast-line { fill: none; stroke: #527cb7; stroke-width: 1.5; stroke-dasharray: 4 3; stroke-linecap: round; }
 .demo-plot .cursor-guide, .demo-plot .latest-guide { stroke: #c7d6f574; stroke-width: .8; }
@@ -404,18 +404,11 @@ footer p { max-width: 60ch; }
   #download .dl-main { max-width: calc(100% - var(--phone-width) - 32px); min-block-size: calc(var(--phone-overhang) - 14px); }
 }
 
-/* Pass a little light along the outer stroke; the full route stays visible. */
-.demo-plot .trace-flow {
-  stroke-dasharray: .13 1.2;
-  stroke-dashoffset: .14;
-  opacity: 0;
-}
+/* Original homepage endpoint timing; the cursor layers scale together. */
 @media (prefers-reduced-motion: no-preference) {
-  .demo-plot .trace-flow { animation: trace-flow 7s -4.25s linear infinite; }
-}
-@keyframes trace-flow {
-  0%, 62% { stroke-dashoffset: .14; opacity: 0; }
-  69% { stroke-dashoffset: -.066; opacity: .8; }
-  94% { stroke-dashoffset: -.803; opacity: .65; }
-  100% { stroke-dashoffset: -.98; opacity: 0; }
+  .demo-plot .cursor-ink.is-arriving {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) backwards;
+  }
 }

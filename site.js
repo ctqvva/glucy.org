@@ -42,6 +42,21 @@
     let playbackFrame = 0;
     let playing = false;
     let replaySample = false;
+    let playbackDistance = null;
+    let arriving = false;
+    // The original homepage draws once, then lets the endpoint settle.
+    const leadDelay = 150, drawDuration = 1600, arrivalAt = 1500;
+    const bezier = (t, a, b) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
+    const drawEase = (x) => {
+      // CSS cubic-bezier(.3, .1, .2, 1): solve x(t), then evaluate y(t).
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 16; i++) {
+        const mid = (lo + hi) / 2;
+        if (bezier(mid, .3, .2) < x) lo = mid;
+        else hi = mid;
+      }
+      return bezier((lo + hi) / 2, .1, 1);
+    };
     const sampleAt = (i) => i >= 0 ? data[i] :
       data[0] + .63 * Math.sin(i / 8) + .21 * Math.sin(i / 2.8);
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -106,8 +121,8 @@
       scrub.value = selected;
       scrub.setAttribute("aria-valuetext", `${timestamp(selected)} · ${fmt(sampleAt(selected))} ${unitLabel()}`);
       if (range) {
-        range.setMarker(hover ?? selected);
-        range.reveal(playing ? selected : TOTAL);
+        range.reveal(playbackDistance);
+        range.setMarker(hover ?? selected, playing, arriving);
       }
     };
     const draw = () => {
@@ -146,6 +161,7 @@
         node("text", { class: "axis-label", x: i === 0 ? 8 : x(index), y: H - 5, "text-anchor": i === 0 ? "start" : "middle" }, timestamp(index));
       }
       const bounds = svg.getBoundingClientRect();
+      let lead = null;
       if (matchMedia("(min-width: 801px)").matches) {
         const cta = [...document.querySelectorAll(".hero-showcase .cta a")].map(link => link.getBoundingClientRect());
         const edge = -bounds.left - 2;
@@ -168,10 +184,8 @@
         for (const [offset, opacity] of [[0, .23], [.45, .49], [.83, .78], [1, 1]]) {
           node("stop", { offset, "stop-color": "var(--demo-line)", "stop-opacity": opacity }, null, ink);
         }
-        node("path", { class: "trace trace-lead", d: leadPath,
+        lead = node("path", { class: "trace trace-lead", d: leadPath, pathLength: 1,
           stroke: "url(#demo-lead-ink)", "aria-hidden": "true", "pointer-events": "none" });
-        node("path", { class: "trace-flow", d: leadPath, pathLength: 1,
-          stroke: "var(--demo-line)", "aria-hidden": "true", "pointer-events": "none" });
       }
       const points = Array.from({ length: TOTAL - start + 1 }, (_, step) => {
         const i = start + step;
@@ -195,19 +209,19 @@
       const trace = node("path", { class: "trace", d: path, stroke: "var(--demo-line)", pathLength: 1 });
       const rangeTrace = node("path", { class: "trace-range", d: path, stroke: "url(#demo-range-ink)",
         "clip-path": "url(#demo-range-region)", "pointer-events": "none", pathLength: 1 });
-      const remainingLength = [0];
-      for (let i = points.length - 1; i > 0; i--) {
-        remainingLength.push(remainingLength[remainingLength.length - 1] +
-          Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
-      }
+      const leadLength = lead?.getTotalLength() ?? 0;
       const traceLength = trace.getTotalLength();
+      const wholeLength = leadLength + traceLength;
+      const fractionInside = (progress) =>
+        Math.max(0, Math.min(1, (progress * wholeLength - leadLength) / traceLength));
       node("path", { class: "forecast-line", d: `M${right},${endY} Q${right + (W-right)*.45},${forecastMidY} ${W},${forecastEndY}` });
       node("line", { class: "latest-guide", x1: W*.09, x2: W, y1: y(data[TOTAL]), y2: y(data[TOTAL]) });
       const guide = node("line", { class: "cursor-guide", y1: top, y2: bottom });
       const cursor = node("g");
+      const cursorInk = node("g", { class: "cursor-ink" }, null, cursor);
       // Same layer ratios as drawDashboardCursorMarkers in Android.
       for (const [cls, radius] of [["cursor-outer", 5], ["cursor-face", 4.1], ["cursor-ring", 3.3], ["cursor-center", 1.05]]) {
-        node("circle", { class: cls, r: radius }, null, cursor);
+        node("circle", { class: cls, r: radius }, null, cursorInk);
       }
       const tooltip = node("g", { class: "cursor-tooltip", "pointer-events": "none" });
       node("rect", { width: 46, height: 24, x: -23, rx: 8 }, null, tooltip);
@@ -217,13 +231,24 @@
       const timeText = node("text", { "text-anchor": "middle", y: 14 }, "", timeChip);
       range = {
         x: left, right, start,
-        reveal(i) {
-          for (const layer of [trace, rangeTrace]) {
-            layer.style.strokeDasharray = i === TOTAL ? "" : "1";
-            layer.style.strokeDashoffset = i === TOTAL ? "" : remainingLength[TOTAL - Math.max(start, i)] / traceLength;
-          }
+        indexAtProgress(progress) {
+          if (progress === 1) return TOTAL;
+          const point = trace.getPointAtLength(fractionInside(progress) * traceLength);
+          return Math.min(TOTAL - 1, start + Math.floor(point.x / right * (TOTAL - start)));
         },
-        setMarker(i) {
+        reveal(progress) {
+          const revealLayer = (layer, fraction) => {
+            layer.style.strokeDasharray = progress === null ? "" : "1";
+            layer.style.strokeDashoffset = progress === null ? "" : 1 - fraction;
+          };
+          if (lead) revealLayer(lead, Math.min(1, progress * wholeLength / leadLength));
+          for (const layer of [trace, rangeTrace]) revealLayer(layer, fractionInside(progress));
+        },
+        setMarker(i, playing, arriving) {
+          const showMarker = !playing || arriving;
+          cursorInk.style.visibility = showMarker ? "" : "hidden";
+          cursorInk.classList.toggle("is-arriving", arriving);
+          guide.style.visibility = showMarker ? "" : "hidden";
           const cx = x(i), cy = y(data[i]);
           for (const attr of ["x1", "x2"]) guide.setAttribute(attr, cx);
           cursor.setAttribute("transform", `translate(${cx} ${cy})`);
@@ -232,7 +257,7 @@
           timeChip.setAttribute("transform", `translate(${chipX} ${bottom + 4})`);
           read.textContent = fmt(data[i]);
           timeText.textContent = timestamp(i);
-          for (const chip of [tooltip, timeChip]) chip.setAttribute("visibility", i === TOTAL ? "hidden" : "visible");
+          for (const chip of [tooltip, timeChip]) chip.setAttribute("visibility", i === TOTAL || playing ? "hidden" : "visible");
         }
       };
       scrub.min = start;
@@ -242,22 +267,32 @@
     const stopReplay = () => {
       cancelAnimationFrame(playbackFrame);
       playing = false;
+      playbackDistance = null;
+      arriving = false;
     };
     const startReplay = () => {
       if (!range) return;
-      const { start } = range;
-      const dashboardDuration = 3400;
+      if (reduceMotion.matches) { select(TOTAL); return; }
       const begin = performance.now();
       playing = true;
-      replaySample = true;
+      replaySample = false;
+      playbackDistance = 0;
+      arriving = false;
       hover = null;
-      selected = start;
+      selected = range.start;
       display();
       const advance = (now) => {
         if (!playing) return;
-        const progress = Math.min(1, Math.max(0, (now - begin) / dashboardDuration));
-        selected = start + Math.floor(progress * (TOTAL - start));
-        if (progress === 1) stopReplay();
+        const elapsed = now - begin;
+        const t = Math.min(1, Math.max(0, (elapsed - leadDelay) / drawDuration));
+        playbackDistance = t === 0 || t === 1 ? t : drawEase(t);
+        selected = range.indexAtProgress(playbackDistance);
+        replaySample ||= selected > range.start;
+        arriving ||= elapsed >= arrivalAt;
+        if (t === 1) {
+          playing = false;
+          playbackDistance = null;
+        }
         display();
         if (playing) playbackFrame = requestAnimationFrame(advance);
       };
