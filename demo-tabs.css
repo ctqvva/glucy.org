@@ -1,6 +1,5 @@
 .demo-dashpanel { position: absolute; inset: 0; }
 .demo-dashpanel:not([data-active]), .demo-dashpanel:not([data-active]) * { visibility: hidden !important; }
-.demo-dashpanel:not([data-active]) .trace-lead { visibility: visible !important; }
 .demo-screen {
   --panel-card: #141f48; --panel-inner: #0c173d; --panel-tile: #182b50;
   --panel-top: #1d397b; --panel-selected: #81a9ef; --panel-on-selected: #0c2850;
