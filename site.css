@@ -301,13 +301,16 @@ footer p { max-width: 60ch; }
 .demo-gesture { position: absolute; left: 38%; right: 38%; bottom: .98%; height: .39%; background: #e9f0ff; border-radius: 99px; opacity: .85; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @media (min-width: 1160px) {
-  /* Let the phone extend alongside Download without moving the divider or the copy. */
+  /* Pull the divider out of the empty space below the hero while keeping
+     the phone independent of the Download section's flow. */
   .hero-showcase { overflow-x: clip; overflow-y: visible; }
   .hero-showcase .dashboard {
     position: relative;
     z-index: 2;
-    transform: translate(clamp(8px, 4vw, 68px), clamp(160px, 16vw, 272px));
+    margin-bottom: clamp(-190px, -11.8vw, -136px);
+    transform: translate(clamp(8px, 4vw, 68px), clamp(100px, 9.3vw, 158px));
   }
+  #download .dl-main { max-width: min(100%, clamp(330px, 30vw, 450px)); }
 }
 @media (max-width: 1080px) {
   .hero-showcase .lockup { --d: clamp(95px, 14vw, 172px); }
