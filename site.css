@@ -343,11 +343,57 @@ footer p { max-width: 60ch; }
 .demo-replay[data-mode="play"] [data-icon="play"],
 .demo-replay[data-mode="pause"] [data-icon="pause"],
 .demo-replay[data-mode="now"] [data-icon="now"] { display: block; }
-.demo-plot .trace-intro { stroke-dasharray: 1; animation: demo-trace-enter 1.45s ease-out both; }
-@keyframes demo-trace-enter { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .demo-plot .trace-intro { animation: none; }
   .demo-glucose, .demo-sensor, .demo-number svg { transition: none; }
 }
 
 .demo-plot .is-replaying :is(.forecast, .forecast-line, .latest-guide) { visibility: hidden; }
+
+/* Use a light Android palette, not a dimmed dark panel. Range colors
+   keep separate blue, amber and red hues on the pale chart surface. */
+@media (prefers-color-scheme: light) {
+  .demo-screen {
+    color-scheme: light;
+    color: #23375c;
+    background: #e8eefb;
+    outline-color: #b6c5e0;
+    --demo-line: #3965c1;
+    --demo-high: #946100;
+    --demo-low: #b73558;
+    --demo-text: #475b81;
+  }
+  .demo-glucose { background: #a9c8fc; color: #112e60; }
+  .demo-glucose[data-tone="low"] { background: #ffcfd9; color: #691e38; }
+  .demo-glucose[data-tone="high"] { background: #f9dfa1; color: #543c04; }
+  .demo-sensor { background: #d3e2fb; }
+  .demo-sensor::before { background: #c4e0dd; }
+  .demo-sensor .demo-signal { color: #286744; }
+  .demo-serial { color: #3e567d; }
+  .demo-plot .target-band { fill: #deeceb; }
+  .demo-plot .axis-line { stroke: #9dadc8; opacity: .46; }
+  .demo-plot .forecast { fill: #cbd9f3; }
+  .demo-plot .forecast-line { stroke: #5273ad; }
+  .demo-plot .cursor-guide, .demo-plot .latest-guide { stroke: #6580ad; }
+  .demo-plot .cursor-outer { fill: #4467a7; }
+  .demo-plot .cursor-face { fill: #e4edff; }
+  .demo-plot .cursor-ring { stroke: #8199c4; }
+  .demo-plot .cursor-center { fill: #254477; }
+  .demo-plot .cursor-tooltip rect { fill: #d5e3fc; }
+  .demo-plot .cursor-tooltip text { fill: #203d72; }
+  .demo-ranges, .demo-nav { background: #dbe5f9; color: #40577f; }
+  .demo-ranges button { background: #e3ebfa; color: #3d537c; }
+  .demo-ranges button[aria-pressed="true"], .demo-calendar, .demo-replay, .demo-nav .active svg {
+    background: #adc8fa; color: #193b78;
+  }
+  .demo-replay:hover { background: #95b8ef; }
+  .demo-replay:focus-visible { outline-color: #315eb9; }
+  .demo-stats > div { background: #dbe8f5; }
+  .demo-stats .demo-today { background: #d4e2fb; }
+  .demo-stats .demo-today dt, .demo-nav .active { color: #254f9b; }
+  .demo-stats dd { color: #296748; }
+  .demo-history { background: #e2ebfb; }
+  .demo-row, .demo-row + .demo-row { color: #37517e; }
+  .demo-row:first-child { background: #cfddf8; }
+  .demo-row strong svg { color: #486291; }
+  .demo-gesture { background: #607399; }
+}

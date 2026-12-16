@@ -21,7 +21,9 @@
     const TOTAL = 72 * 60 / STEP;
     // Entirely fictional control points.
     const anchors = [[0, 6.0], [130, 6.8], [164, 8.5], [212, 5.9], [335, 6.6], [410, 8.2], [492, 5.8], [576, 6.7], [621, 6.2], [671, 5.3], [694, 5.8], [712, 8.5],
-      [736, 6.4], [762, 6.0], [781, 7.8], [798, 6.8], [819, 6.4], [825, 6.05], [829, 5.52], [833, 4.65], [836, 3.75], [839, 3.71], [843, 4.3], [847, 5.95], [850, 7.45], [853, 8.72], [856, 8.79], [859, 8.03], [861, 8.17], [864, 7.02]];
+      [736, 6.4], [750, 5.37], [756, 5.74], [761, 5.21], [767, 5.65], [774, 5.48],
+      [781, 6.1], [786, 7.05], [791, 7.7], [796, 7.54], [802, 6.9], [807, 7.22],
+      [813, 6.33], [818, 5.82], [822, 6.15], [825, 6.05], [829, 5.52], [833, 4.65], [836, 3.75], [839, 3.71], [843, 4.3], [847, 5.95], [850, 7.45], [853, 8.72], [856, 8.79], [859, 8.03], [861, 8.17], [864, 7.02]];
     const data = Array.from({ length: TOTAL + 1 }, (_, idx) => {
       const cursor = anchors.findIndex(([i]) => i >= idx);
       if (cursor === 0) return anchors[0][1];
@@ -40,7 +42,8 @@
     let playbackFrame = 0;
     let playing = false;
     let replaySample = false;
-    let introAt = performance.now();
+    const sampleAt = (i) => i >= 0 ? data[i] :
+      data[0] + .63 * Math.sin(i / 8) + .21 * Math.sin(i / 2.8);
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const replay = $("demo-replay");
     const playbackLabels = {
@@ -56,7 +59,7 @@
     const fmt = (v) => unit === "mgdl" ? String(Math.round(v * MGDL)) : num.format(v);
     const unitLabel = () => unit === "mgdl" ? "mg/dL" : "mmol/L";
     const timestamp = (i) => {
-      const minutes = (DAY_END - (TOTAL - i) * STEP + 24 * 60) % (24 * 60);
+      const minutes = (DAY_END - (TOTAL - i) * STEP + 7 * 24 * 60) % (24 * 60);
       return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
     };
     const node = (name, attrs = {}, label, parent = svg) => {
@@ -66,10 +69,7 @@
       parent.appendChild(n);
       return n;
     };
-    const velocityAt = (i) => {
-      const prior = Math.max(0, i - 3);
-      return i === prior ? 0 : (data[i] - data[prior]) * MGDL / ((i - prior) * STEP);
-    };
+    const velocityAt = (i) => (sampleAt(i) - sampleAt(i - 3)) * MGDL / (3 * STEP);
     const arrowRotation = (velocity) => {
       const magnitude = Math.abs(velocity);
       return magnitude <= .5 ? 0 : -Math.sign(velocity) *
@@ -94,17 +94,17 @@
       const radii = (limits) => limits.map(([lo,hi], i) => (lo + (hi - lo) * corners[i]) * .225 + "cqw").join(" ");
       hero.style.borderRadius = radii([[22,52],[8,24],[8,24],[22,46]]);
       sensor.style.borderRadius = radii([[8,24],[20,46],[22,52],[8,24]]);
-      hero.dataset.tone = data[shown] < LOW ? "low" : data[shown] > HIGH ? "high" : "range";
-      $("val").textContent = fmt(data[shown]);
+      hero.dataset.tone = sampleAt(shown) < LOW ? "low" : sampleAt(shown) > HIGH ? "high" : "range";
+      $("val").textContent = fmt(sampleAt(shown));
       $("arrow").style.transform = `rotate(${arrowRotation(velocity)}deg)`;
       $("demo-row-reading").querySelector("svg").style.transform = `rotate(${arrowRotation(velocity)}deg)`;
-      $("demo-prev-reading").querySelector("svg").style.transform = `rotate(${arrowRotation(velocityAt(Math.max(shown - 1, 0)))}deg)`;
+      $("demo-prev-reading").querySelector("svg").style.transform = `rotate(${arrowRotation(velocityAt(shown - 1))}deg)`;
       $("demo-row-time").textContent = timestamp(shown);
-      $("demo-row-value").textContent = fmt(data[shown]);
-      $("demo-prev-time").textContent = timestamp(Math.max(shown - 1, 0));
-      $("demo-prev-value").textContent = fmt(data[Math.max(shown - 1, 0)]);
+      $("demo-row-value").textContent = fmt(sampleAt(shown));
+      $("demo-prev-time").textContent = timestamp(shown - 1);
+      $("demo-prev-value").textContent = fmt(sampleAt(shown - 1));
       scrub.value = selected;
-      scrub.setAttribute("aria-valuetext", `${timestamp(selected)} · ${fmt(data[selected])} ${unitLabel()}`);
+      scrub.setAttribute("aria-valuetext", `${timestamp(selected)} · ${fmt(sampleAt(selected))} ${unitLabel()}`);
       if (range) {
         range.setMarker(hover ?? selected);
         range.reveal(playing ? selected : TOTAL);
@@ -146,16 +146,16 @@
         node("text", { class: "axis-label", x: i === 0 ? 8 : x(index), y: H - 5, "text-anchor": i === 0 ? "start" : "middle" }, timestamp(index));
       }
       const bounds = svg.getBoundingClientRect();
-      const intro = document.querySelector(".hero-showcase .intro").getBoundingClientRect();
-      const entryY = y(data[start]);
-      const leadX = -bounds.left;
-      // Preserve the live homepage’s left-edge trace, joining its last segment to the app path.
-      const leadY = Math.max(entryY + 10, intro.bottom - bounds.top + 28);
-      const lead = matchMedia("(min-width: 801px)").matches;
-      const outside = lead
-        ? `M${leadX - 1},${leadY + 8} C${leadX * .87},${leadY - 5} ${leadX * .74},${leadY + 23} ${leadX * .59},${leadY + 7} S${leadX * .35},${leadY - 28} ${leadX * .22},${leadY - 19} S${leadX * .08},${entryY} 0,${entryY}`
-        : `M0,${entryY}`;
-      const path = outside + data.slice(start + 1).map((v, i) => `L${x(start + i + 1).toFixed(2)},${y(v).toFixed(2)}`).join("");
+      // The line on the page is earlier readings from the same fictional series,
+      // not a decorative spline. Join them at the app's first visible sample.
+      const leadHours = matchMedia("(min-width: 801px)").matches ? 6 : 0;
+      const leadStart = start - leadHours * 60 / STEP;
+      const traceX = (i) => i >= start ? x(i) : (i - start) * (bounds.left + 1) / (start - leadStart);
+      const points = Array.from({ length: TOTAL - leadStart + 1 }, (_, step) => {
+        const i = leadStart + step;
+        return [traceX(i), y(sampleAt(i))];
+      });
+      const path = points.map(([xx, yy], i) => `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`).join("");
       const endY = y(data[TOTAL]);
       const forecastEndY = y(data[TOTAL] + velocityAt(TOTAL) * 18 / MGDL);
       const forecastMidY = (endY + forecastEndY) / 2;
@@ -169,14 +169,10 @@
         [1 - LOW / MAX, "var(--demo-low)"], [1, "var(--demo-low)"],
       ]) node("stop", { offset, "stop-color": color }, null, colors);
       const trace = node("path", { class: "trace", d: path, stroke: "url(#demo-range-ink)", pathLength: 1 });
-      const introElapsed = performance.now() - introAt;
-      if (!reduceMotion.matches && introElapsed < 1450) {
-        trace.classList.add("trace-intro");
-        trace.style.animationDelay = `-${introElapsed}ms`;
-      }
       const remainingLength = [0];
-      for (let i = TOTAL; i > start; i--) {
-        remainingLength.push(remainingLength[remainingLength.length - 1] + Math.hypot(x(i) - x(i - 1), y(data[i]) - y(data[i - 1])));
+      for (let i = points.length - 1; i > 0; i--) {
+        remainingLength.push(remainingLength[remainingLength.length - 1] +
+          Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
       }
       const traceLength = trace.getTotalLength();
       node("path", { class: "forecast-line", d: `M${right},${endY} Q${right + (W-right)*.45},${forecastMidY} ${W},${forecastEndY}` });
@@ -194,13 +190,19 @@
       node("rect", { width: 49, height: 20, x: -24.5, rx: 6 }, null, timeChip);
       const timeText = node("text", { "text-anchor": "middle", y: 14 }, "", timeChip);
       range = {
-        x: left, right, start,
+        x: left, right, start, leadStart,
         reveal(i) {
-          if (playing) trace.classList.remove("trace-intro");
           trace.style.strokeDasharray = i === TOTAL ? "" : "1";
-          trace.style.strokeDashoffset = i === TOTAL ? "" : remainingLength[TOTAL - i] / traceLength;
+          trace.style.strokeDashoffset = i === TOTAL ? "" : remainingLength[TOTAL - Math.max(leadStart, i)] / traceLength;
         },
         setMarker(i) {
+          const inside = i >= start;
+          guide.setAttribute("visibility", inside ? "visible" : "hidden");
+          cursor.setAttribute("transform", `translate(${traceX(i)} ${y(sampleAt(i))})`);
+          if (!inside) {
+            for (const chip of [tooltip, timeChip]) chip.setAttribute("visibility", "hidden");
+            return;
+          }
           const cx = x(i), cy = y(data[i]);
           for (const attr of ["x1", "x2"]) guide.setAttribute(attr, cx);
           cursor.setAttribute("transform", `translate(${cx} ${cy})`);
@@ -220,13 +222,9 @@
       cancelAnimationFrame(playbackFrame);
       playing = false;
     };
-    replay.addEventListener("click", () => {
+    const startReplay = () => {
       if (!range) return;
-      introAt = -Infinity;
-      svg.querySelector(".trace-intro")?.classList.remove("trace-intro");
-      if (playing) { stopReplay(); display(); return; }
-      if (selected < TOTAL) { select(TOTAL); return; }
-      const start = range.start;
+      const start = range.leadStart;
       const duration = 4400;
       const begin = performance.now();
       playing = true;
@@ -243,6 +241,11 @@
         if (playing) playbackFrame = requestAnimationFrame(advance);
       };
       playbackFrame = requestAnimationFrame(advance);
+    };
+    replay.addEventListener("click", () => {
+      if (playing) { stopReplay(); display(); return; }
+      if (selected < TOTAL) { select(TOTAL); return; }
+      startReplay();
     });
     const select = (i) => {
       stopReplay();
@@ -303,6 +306,15 @@
     addEventListener("resize", queueDraw);
     document.fonts?.ready.then(queueDraw);
     draw();
+    // Play once when the chart comes into view, using the very same sequence as Replay.
+    if (!reduceMotion.matches && typeof IntersectionObserver === "function") {
+      const firstView = new IntersectionObserver((entries) => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        firstView.disconnect();
+        if (!reduceMotion.matches && !playing && selected === TOTAL) startReplay();
+      }, { threshold: .18 });
+      firstView.observe(svg);
+    }
   }
 
   /* ---- Language menu: close on Escape or a click elsewhere ---- */
