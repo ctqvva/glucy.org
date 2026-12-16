@@ -90,11 +90,11 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
     p.innerHTML = header(sensorHistory?"Sensor history":"Sensors",`<button class="dp-head-action" type="button" data-sensor="history" aria-label="${sensorHistory?"Back to sensors":"Sensor history"}">${icon("history")}</button>`) +
       (sensorHistory ? `<article class="dp-card"><b>DEMO00B</b><p>Previous simulated sensor</p><p>8 Nov – 6 Dec · Ended</p></article>` :
       `<article class="dp-card">
-        <div class="dp-sensor-top"><span class="dp-sensor-badge">ICAN<br>iCGM</span><b class="dp-sensor-serial">DEMO01A</b><button type="button" data-sensor="pause" aria-label="${sensorPaused?"Resume":"Pause"} demo sensor" ${sensorConnected?"":"disabled"}>${sensorPaused?"▶":"Ⅱ"}</button></div>
+        <div class="dp-sensor-top"><span class="dp-sensor-badge">DEMO<br>CGM</span><b class="dp-sensor-serial">DEMO01A</b><button type="button" data-sensor="pause" aria-label="${sensorPaused?"Resume":"Pause"} demo sensor" ${sensorConnected?"":"disabled"}>${sensorPaused?"▶":"Ⅱ"}</button></div>
         <div class="dp-sensor-status"><b>${fmt(data.at(-1))} <small>◷ 2m</small></b><span role="status">${status}</span></div>
         <div class="dp-age"><span>10 days 11 hours</span><span>▣ 28 days</span></div>
         <div class="dp-dates"><div><b>Sun, 6 Dec</b><small>Started</small></div><div><b>Sun, 3 Jan</b><small>Ends in 17 days</small></div></div>
-        <div class="dp-details"><details ${expanded[0]?"open":""}><summary>${icon("info")} iCGM-t3 · v3.2.8 <small>Battery 100%</small></summary><dl><dt>Model</dt><dd>iCGM-t3</dd><dt>Firmware</dt><dd>v3.2.8</dd><dt>Calibration</dt><dd>Installed (demo)</dd><dt>Battery</dt><dd>100%</dd></dl></details>
+        <div class="dp-details"><details ${expanded[0]?"open":""}><summary>${icon("info")} Demo sensor details <small>Battery 100%</small></summary><dl><dt>Source</dt><dd>Simulated CGM</dd><dt>Interval</dt><dd>5 min</dd><dt>Calibration</dt><dd>Not needed for demo</dd><dt>Battery</dt><dd>100%</dd></dl></details>
         <details ${expanded[1]?"open":""}><summary>${icon("list")} Connection log</summary><p>22:30 · Simulated reading received<br>22:25 · Simulated reading received</p></details></div>
         <div class="dp-sensor-actions"><button type="button" data-sensor="details" aria-label="Bluetooth details">${icon("bluetooth")}</button><button type="button" data-sensor="connect">${sensorConnected?"Disconnect":"Reconnect"}</button></div>
       </article>`);
@@ -117,7 +117,14 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
       setting("drop","Calibration","<small>Fingerstick corrections · Auto mode</small>",toggle("calibration","Calibration")),
       setting("notes","Journal","<small>Meals, insulin, activity and notes</small>",toggle("journal","Journal")),
     ]) + '<p class="dp-section-label">Display</p>' +
-    group([`<button type="button" class="dp-setting dp-goto" data-setting data-dashboard>${tile("palette")}<div><b>Dashboard and charts</b><small>Target range, colors and readouts</small></div><span aria-hidden="true">›</span></button>`]) +
+    group([
+      `<button type="button" class="dp-setting dp-goto" data-setting data-dashboard>${tile("palette")}<div><b>Dashboard and charts</b><small>Target range, colors and readouts</small></div><span aria-hidden="true">›</span></button>`,
+      setting("notes","Data smoothing","<small>Adjust how the chart displays readings</small>"),
+      setting("palette","Predictive simulation","<small>Forecast glucose from trend, carbs and insulin</small>"),
+      setting("bell","Notification settings","<small>Customize notification shade</small>"),
+      setting("file","Floating glucose","<small>Current reading on top of other apps</small>"),
+      setting("moon","Lock screen (AOD)","<small>Turned on in Accessibility settings</small>"),
+    ]) +
     '<p class="dp-no-results" hidden>No matching settings</p>';
 
   const selectTab = (name, focus = false) => {
@@ -189,7 +196,8 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
       row.hidden=!matches; found ||= matches;
     }
     settings.querySelector(".dp-no-results").hidden=found;
-    settings.querySelector(".dp-section-label").hidden=settings.querySelector("[data-dashboard]").hidden;
+    const section = settings.querySelector(".dp-section-label");
+    section.hidden = !section.nextElementSibling.querySelector("[data-setting]:not([hidden])");
   });
   settings.addEventListener("click", (e) => {
     const toggleButton=e.target.closest("[data-toggle]");

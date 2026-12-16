@@ -43,6 +43,7 @@
     let playing = false;
     let replaySample = false;
     let playbackDistance = null;
+    let playbackIncludesLead = false;
     let arriving = false;
     // The original homepage draws once, then lets the endpoint settle.
     const leadDelay = 150, drawDuration = 1600;
@@ -121,7 +122,7 @@
       scrub.value = selected;
       scrub.setAttribute("aria-valuetext", `${timestamp(selected)} · ${fmt(sampleAt(selected))} ${unitLabel()}`);
       if (range) {
-        range.reveal(playbackDistance);
+        range.reveal(playbackDistance, playbackIncludesLead);
         range.setMarker(hover ?? selected, playing, arriving);
       }
     };
@@ -217,8 +218,9 @@
       const leadLength = lead?.getTotalLength() ?? 0;
       const traceLength = trace.getTotalLength();
       const wholeLength = leadLength + traceLength;
-      const fractionInside = (progress) =>
-        Math.max(0, Math.min(1, (progress * wholeLength - leadLength) / traceLength));
+      const fractionInside = (progress, includeLead) => includeLead
+        ? Math.max(0, Math.min(1, (progress * wholeLength - leadLength) / traceLength))
+        : progress;
       node("path", { class: "forecast-line", d: `M${right},${endY} Q${right + (W-right)*.45},${forecastMidY} ${W},${forecastEndY}` });
       const guide = node("line", { class: "cursor-guide", y1: top, y2: bottom });
       const cursor = node("g");
@@ -235,18 +237,18 @@
       const timeText = node("text", { "text-anchor": "middle", y: 14 }, "", timeChip);
       range = {
         x: left, right, start,
-        indexAtProgress(progress) {
+        indexAtProgress(progress, includeLead) {
           if (progress === 1) return TOTAL;
-          const point = trace.getPointAtLength(fractionInside(progress) * traceLength);
+          const point = trace.getPointAtLength(fractionInside(progress, includeLead) * traceLength);
           return Math.min(TOTAL - 1, start + Math.floor(point.x / right * (TOTAL - start)));
         },
-        reveal(progress) {
+        reveal(progress, includeLead) {
           const revealLayer = (layer, fraction) => {
-            layer.style.strokeDasharray = progress === null ? "" : "1";
-            layer.style.strokeDashoffset = progress === null ? "" : 1 - fraction;
+            layer.style.strokeDasharray = fraction === null ? "" : "1";
+            layer.style.strokeDashoffset = fraction === null ? "" : 1 - fraction;
           };
-          if (lead) revealLayer(lead, Math.min(1, progress * wholeLength / leadLength));
-          for (const layer of [trace, rangeTrace]) revealLayer(layer, fractionInside(progress));
+          if (lead) revealLayer(lead, progress === null || !includeLead ? null : Math.min(1, progress * wholeLength / leadLength));
+          for (const layer of [trace, rangeTrace]) revealLayer(layer, progress === null ? null : fractionInside(progress, includeLead));
         },
         setMarker(i, playing, arriving) {
           const showMarker = !playing;
@@ -274,13 +276,14 @@
       playbackDistance = null;
       arriving = false;
     };
-    const startReplay = () => {
+    const startReplay = (includeLead = false) => {
       if (!range) return;
       if (reduceMotion.matches) { select(TOTAL); return; }
       const begin = performance.now();
       playing = true;
       replaySample = false;
       playbackDistance = 0;
+      playbackIncludesLead = includeLead;
       arriving = false;
       hover = null;
       selected = range.start;
@@ -288,9 +291,9 @@
       const advance = (now) => {
         if (!playing) return;
         const elapsed = now - begin;
-        const t = Math.min(1, Math.max(0, (elapsed - leadDelay) / drawDuration));
+        const t = Math.min(1, Math.max(0, (elapsed - (includeLead ? leadDelay : 0)) / drawDuration));
         playbackDistance = t === 0 || t === 1 ? t : drawEase(t);
-        selected = range.indexAtProgress(playbackDistance);
+        selected = range.indexAtProgress(playbackDistance, includeLead);
         replaySample ||= selected > range.start;
         if (t === 1) {
           playing = false;
@@ -371,12 +374,12 @@
     addEventListener("resize", queueDraw);
     document.fonts?.ready.then(queueDraw);
     draw();
-    // Play once when the chart comes into view, using the very same sequence as Replay.
+    // The landing sweep joins the page trace to the phone. Replay only redraws the phone.
     if (!reduceMotion.matches && typeof IntersectionObserver === "function") {
       const firstView = new IntersectionObserver((entries) => {
         if (!entries.some(entry => entry.isIntersecting)) return;
         firstView.disconnect();
-        if (!reduceMotion.matches && !playing && selected === TOTAL) startReplay();
+        if (!reduceMotion.matches && !playing && selected === TOTAL) startReplay(true);
       }, { threshold: .18 });
       firstView.observe(svg);
     }

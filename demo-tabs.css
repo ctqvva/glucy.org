@@ -14,7 +14,7 @@
 }
 .demo-nav [role=tab]:focus-visible { outline-offset: -2px; }
 .demo-panel {
-  position: absolute; inset: 0 0 8.75%; padding: 5.2cqw 3.6cqw 4cqw;
+  position: absolute; inset: 0 0 8.75%; padding: 10.1cqw 3.6cqw 5cqw;
   border-radius: 6% 6% 0 0 / 3% 3% 0 0;
   overflow: auto; scrollbar-width: none; overscroll-behavior: contain;
   color: var(--panel-ink); font: 400 3.45cqw/1.35 var(--text);
