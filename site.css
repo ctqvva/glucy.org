@@ -253,7 +253,7 @@ footer p { max-width: 60ch; }
 .demo-plot .target-band { fill: #0c2036; }
 .demo-plot .axis-line { stroke: #aac0f01e; stroke-width: .5; }
 .demo-plot .axis-label { fill: var(--demo-text); font: 2.6cqw var(--text); }
-.demo-plot .trace { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.demo-plot :is(.trace, .trace-range) { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .demo-plot .forecast { fill: #101e41; }
 .demo-plot .forecast-line { fill: none; stroke: #527cb7; stroke-width: 1.5; stroke-dasharray: 4 3; stroke-linecap: round; }
 .demo-plot .cursor-guide, .demo-plot .latest-guide { stroke: #c7d6f574; stroke-width: .8; }
@@ -396,4 +396,20 @@ footer p { max-width: 60ch; }
   .demo-row:first-child { background: #cfddf8; }
   .demo-row strong svg { color: #486291; }
   .demo-gesture { background: #607399; }
+}
+
+/* On laptops, the whole demo, including the picker and replay control,
+   should fit in the visible browser area without scrolling. */
+@media (min-width: 1000px) and (max-height: 1000px) {
+  .hero-showcase { padding-top: 20px; }
+  .hero-showcase > .wrap {
+    grid-template-columns: minmax(0, 1fr) min(25.6vw, 382px, max(220px, calc((100svh - 156px) * .44895)));
+  }
+  .hero-showcase .intro { padding-top: 12px; gap: clamp(16px, 2.4vh, 26px); }
+  .hero-showcase .lockup { --d: clamp(104px, 20vh, 178px); }
+  .hero-showcase .dashboard {
+    padding-top: 10px;
+    margin-bottom: 0;
+    transform: translateX(clamp(8px, 3.2vw, 54px));
+  }
 }

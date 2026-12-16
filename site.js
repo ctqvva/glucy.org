@@ -151,9 +151,18 @@
       const leadHours = matchMedia("(min-width: 801px)").matches ? 6 : 0;
       const leadStart = start - leadHours * 60 / STEP;
       const traceX = (i) => i >= start ? x(i) : (i - start) * (bounds.left + 1) / (start - leadStart);
+      const intro = document.querySelector(".hero-showcase .intro").getBoundingClientRect();
+      const clearCopy = Math.max(0, intro.bottom - bounds.top + 23 - y(HIGH));
+      const joinWidth = Math.max(16, bounds.left - intro.right - 10);
+      // A height-constrained layout raises the phone. Keep the outside trace
+      // under the copy and ease it back to the app’s actual plot coordinates.
+      const traceY = (i) => {
+        const q = Math.max(0, Math.min(1, -traceX(i) / joinWidth));
+        return y(sampleAt(i)) + clearCopy * q * q * (3 - 2 * q);
+      };
       const points = Array.from({ length: TOTAL - leadStart + 1 }, (_, step) => {
         const i = leadStart + step;
-        return [traceX(i), y(sampleAt(i))];
+        return [traceX(i), traceY(i)];
       });
       const path = points.map(([xx, yy], i) => `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`).join("");
       const endY = y(data[TOTAL]);
@@ -168,7 +177,11 @@
         [1 - HIGH / MAX, "var(--demo-line)"], [1 - LOW / MAX, "var(--demo-line)"],
         [1 - LOW / MAX, "var(--demo-low)"], [1, "var(--demo-low)"],
       ]) node("stop", { offset, "stop-color": color }, null, colors);
-      const trace = node("path", { class: "trace", d: path, stroke: "url(#demo-range-ink)", pathLength: 1 });
+      const region = node("clipPath", { id: "demo-range-region" }, null, defs);
+      node("rect", { x: 0, y: 0, width: W, height: bottom }, null, region);
+      const trace = node("path", { class: "trace", d: path, stroke: "var(--demo-line)", pathLength: 1 });
+      const rangeTrace = node("path", { class: "trace-range", d: path, stroke: "url(#demo-range-ink)",
+        "clip-path": "url(#demo-range-region)", "pointer-events": "none", pathLength: 1 });
       const remainingLength = [0];
       for (let i = points.length - 1; i > 0; i--) {
         remainingLength.push(remainingLength[remainingLength.length - 1] +
@@ -192,8 +205,10 @@
       range = {
         x: left, right, start, leadStart,
         reveal(i) {
-          trace.style.strokeDasharray = i === TOTAL ? "" : "1";
-          trace.style.strokeDashoffset = i === TOTAL ? "" : remainingLength[TOTAL - Math.max(leadStart, i)] / traceLength;
+          for (const layer of [trace, rangeTrace]) {
+            layer.style.strokeDasharray = i === TOTAL ? "" : "1";
+            layer.style.strokeDashoffset = i === TOTAL ? "" : remainingLength[TOTAL - Math.max(leadStart, i)] / traceLength;
+          }
         },
         setMarker(i) {
           const inside = i >= start;
@@ -224,18 +239,22 @@
     };
     const startReplay = () => {
       if (!range) return;
-      const start = range.leadStart;
-      const duration = 4400;
+      const { leadStart, start } = range;
+      const leadDuration = leadStart < start ? 520 : 0;
+      const dashboardDuration = 3400;
       const begin = performance.now();
       playing = true;
       replaySample = true;
       hover = null;
-      selected = start;
+      selected = leadStart;
       display();
       const advance = (now) => {
         if (!playing) return;
-        const progress = Math.min(1, (now - begin) / duration);
-        selected = start + Math.floor(progress * (TOTAL - start));
+        const elapsed = now - begin;
+        const progress = Math.min(1, Math.max(0, (elapsed - leadDuration) / dashboardDuration));
+        selected = elapsed < leadDuration
+          ? leadStart + Math.floor((start - leadStart) * elapsed / leadDuration)
+          : start + Math.floor(progress * (TOTAL - start));
         if (progress === 1) stopReplay();
         display();
         if (playing) playbackFrame = requestAnimationFrame(advance);
