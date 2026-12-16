@@ -51,20 +51,15 @@
     </div>
 
     <figure class="dashboard" aria-labelledby="demo-title">
-      <figcaption class="demo-caption">
-        <span id="demo-title" class="demo-badge"><span aria-hidden="true"></span>Données d’exemple</span>
-        <div class="units" role="group" aria-label="Unité de glucose" hidden>
-          <button type="button" data-unit="mmol" aria-pressed="true">mmol/L</button>
-          <button type="button" data-unit="mgdl" aria-pressed="false">mg/dL</button>
-        </div>
-      </figcaption>
+      <div class="demo-screen">
+        <div class="demo-status" aria-hidden="true"><span>22:30</span><span class="demo-status-pill"><b id="demo-status-value">7.1</b><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 50H80M52.5 22.5L80 50 52.5 77.5"/></svg></span><span class="demo-status-system"><svg viewBox="0 0 70 14"><path d="M2 10H7V7H12V4H17V1H22M29 5q8-7 16 0M33 8q4-4 8 0M36 11h2M53 3h12v8H53zM67 5v4"/></svg></span></div>
       <div class="demo-reading">
         <div class="demo-glucose">
-          <div class="demo-number"><b id="val">7.1</b><svg id="arrow" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M4 16h23m-10-10 10 10-10 10"/></svg></div>
+          <div class="demo-number"><b id="val">7.1</b><svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 50H80M52.5 22.5L80 50 52.5 77.5"/></svg></div>
         </div>
         <div class="demo-sensor" aria-label="Capteur exemple">
           <span class="demo-signal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-13v10m4-7v4"/></svg>0.2</span>
-          <span class="demo-serial">DEMO01</span>
+          <span class="demo-serial">DEMO01A</span>
           <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5zM8 3v5m8-5v5M5 11h14"/></svg>10 / 28</b>
         </div>
       </div>
@@ -76,36 +71,46 @@
         <label class="sr-only" for="demo-scrub">Parcourir la courbe de glucose</label>
         <input id="demo-scrub" type="range" min="0" max="72" value="72" step="1">
         <div class="demo-actions">
+          <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><g id="demo-clock"><path d="M520-496v-144q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640v159q0 8 3 15.5t9 13.5l132 132q11 11 28 11t28-11q11-11 11-28t-11-28L520-496ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></g></defs></svg>
           <div class="demo-ranges" role="group" aria-label="Période">
-            <button type="button" data-hours="1" aria-pressed="false">1H</button>
-            <button type="button" data-hours="3" aria-pressed="false">3H</button>
-            <button type="button" data-hours="6" aria-pressed="true">6H</button>
-            <button type="button" data-hours="12" aria-pressed="false">12H</button>
-            <button type="button" data-hours="24" aria-pressed="false">24H</button>
-            <button type="button" data-hours="72" aria-pressed="false">3D</button>
+            <span class="demo-calendar" aria-hidden="true"><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M291.5-411.5Q280-423 280-440t11.5-28.5Q303-480 320-480t28.5 11.5Q360-457 360-440t-11.5 28.5Q337-400 320-400t-28.5-11.5Zm160 0Q440-423 440-440t11.5-28.5Q463-480 480-480t28.5 11.5Q520-457 520-440t-11.5 28.5Q497-400 480-400t-28.5-11.5Zm160 0Q600-423 600-440t11.5-28.5Q623-480 640-480t28.5 11.5Q680-457 680-440t-11.5 28.5Q657-400 640-400t-28.5-11.5ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880q17 0 28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Z"/></svg></span><button type="button" data-hours="1" aria-pressed="false"><svg class="range-clock" viewBox="0 -960 960 960" aria-hidden="true"><use href="#demo-clock"/></svg>1H</button>
+            <button type="button" data-hours="3" aria-pressed="true"><svg class="range-clock" viewBox="0 -960 960 960" aria-hidden="true"><use href="#demo-clock"/></svg>3H</button>
+            <button type="button" data-hours="6" aria-pressed="false"><svg class="range-clock" viewBox="0 -960 960 960" aria-hidden="true"><use href="#demo-clock"/></svg>6H</button>
+            <button type="button" data-hours="12" aria-pressed="false"><svg class="range-clock" viewBox="0 -960 960 960" aria-hidden="true"><use href="#demo-clock"/></svg>12H</button>
+            <button type="button" data-hours="24" aria-pressed="false"><svg class="range-clock" viewBox="0 -960 960 960" aria-hidden="true"><use href="#demo-clock"/></svg>24H</button>
+            <button type="button" data-hours="72" aria-pressed="false"><svg class="range-clock" viewBox="0 -960 960 960" aria-hidden="true"><use href="#demo-clock"/></svg>3D</button>
           </div>
-          <button class="demo-play" id="demo-play" type="button">
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="play-icon" d="M5 3.5 12 8l-7 4.5z"/><path class="pause-icon" d="M5 4h2v8H5zM9 4h2v8H9z"/></svg>
-            <span id="demo-play-label">Rejouer</span>
-          </button>
+
         </div>
       </div>
 
       <dl class="demo-stats" hidden>
         <div class="demo-today"><dt>Aujourd’hui <span aria-hidden="true">⌃</span></dt></div>
-        <div><dt>Moyenne</dt><dd id="demo-mean"></dd></div>
         <div><dt>TIR</dt><dd id="demo-tir"></dd><span class="demo-tir-bar" aria-hidden="true"></span></div>
+        <div><dt>Moyenne</dt><dd id="demo-mean"></dd></div>
         <div><dt>A1c</dt><dd>—</dd></div>
         <div><dt>CV</dt><dd id="demo-cv"></dd></div>
       </dl>
-      <div class="demo-row" aria-hidden="true"><span><span id="demo-row-time">22:30</span> <b>+</b></span><strong id="demo-row-reading">7.1 →</strong></div>
-      <div class="demo-nav" aria-hidden="true">
-        <span><svg viewBox="0 0 24 24"><path d="M4 17v-6m5 6V7m5 10V4m5 13v-8"/></svg>Statistiques</span>
-
-        <span class=active><svg viewBox="0 0 24 24"><path d="M3 12l5-4 4 3 7-6M3 17h17"/></svg>Accueil</span>
-        <span><svg viewBox="0 0 24 24"><path d="M9 10a4 4 0 0 0 0 5m6-5a4 4 0 0 1 0 5M6 7a8 8 0 0 0 0 11m12-11a8 8 0 0 1 0 11m-6-5h.01"/></svg>Capteurs</span>
-        <span><svg viewBox="0 0 24 24"><path d="m10 3-.8 2.5-2.5 1-2.4-1.1-1.8 3 1.8 1.8v2.8l-1.8 1.8 1.8 3 2.4-1.1 2.5 1 .8 2.5h3l.8-2.5 2.5-1 2.4 1.1 1.8-3-1.8-1.8v-2.8l1.8-1.8-1.8-3-2.4 1.1-2.5-1L13 3zm2 6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>Réglages</span>
+      <div class="demo-history">
+      <div class="demo-row" aria-hidden="true"><span><span id="demo-row-time">22:30</span> <b>+</b></span><strong id="demo-row-reading"><span id="demo-row-value">7.1</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 50H80M52.5 22.5L80 50 52.5 77.5"/></svg></strong></div>
+      <div class="demo-row" aria-hidden="true"><span><span id="demo-prev-time">22:25</span> <b>+</b></span><strong id="demo-prev-reading"><span id="demo-prev-value">7.1</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 50H80M52.5 22.5L80 50 52.5 77.5"/></svg></strong></div>
       </div>
+      <div class="demo-nav" aria-hidden="true">
+        <span><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M680-160q-17 0-28.5-11.5T640-200v-200q0-17 11.5-28.5T680-440h80q17 0 28.5 11.5T800-400v200q0 17-11.5 28.5T760-160h-80Zm-240 0q-17 0-28.5-11.5T400-200v-560q0-17 11.5-28.5T440-800h80q17 0 28.5 11.5T560-760v560q0 17-11.5 28.5T520-160h-80Zm-240 0q-17 0-28.5-11.5T160-200v-360q0-17 11.5-28.5T200-600h80q17 0 28.5 11.5T320-560v360q0 17-11.5 28.5T280-160h-80Z"/></svg>Statistiques</span>
+
+        <span class=active><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M97-280q0-17 13-30l213-213q23-23 57-23t57 23l103 103 256-289q11-13 28.5-13t29.5 12q11 11 11.5 26.5T855-656L596-364q-23 26-57 27.5T480-360L380-460 170-250q-13 13-30 13t-30-13q-13-13-13-30Z"/></svg>Accueil</span>
+        <span><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M160-480q0 56 17 105.5t49 89.5q11 14 11 30.5T225-226q-12 12-29 11.5T168-229q-42-52-65-115.5T80-480q0-72 23-136t65-115q11-14 28-14.5t29 11.5q12 12 12 28.5T226-675q-32 41-49 90.5T160-480Zm160 0q0 23 6 43.5t17 38.5q9 14 8.5 31T339-338q-12 12-29 11.5T284-341q-21-29-32.5-65T240-480q0-39 11.5-74.5T284-619q10-14 26.5-14t28.5 12q12 12 12.5 28.5T343-562q-11 18-17 38.5t-6 43.5Zm103.5 56.5Q400-447 400-480t23.5-56.5Q447-560 480-560t56.5 23.5Q560-513 560-480t-23.5 56.5Q513-400 480-400t-56.5-23.5ZM640-480q0-23-6-43.5T617-562q-9-14-8-31t13-29q12-12 28-11.5t26 14.5q21 29 32.5 64.5T720-480q0 38-11.5 74T676-341q-9 14-26 14t-29-12q-12-12-12.5-28.5T617-398q11-18 17-38.5t6-43.5Zm160 0q0-56-17-105.5T734-675q-11-14-11.5-30.5T734-734q12-12 29.5-11.5T792-731q42 51 65 115t23 136q0 72-23 135.5T792-229q-11 14-28 14.5T735-226q-12-12-12-28.5t11-30.5q32-41 49-90.5T800-480Z"/></svg>Capteurs</span>
+        <span><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm49-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z"/></svg>Réglages</span>
+      </div>
+        <span class="demo-gesture" aria-hidden="true"></span>
+      </div>
+<figcaption class="demo-caption">
+        <span id="demo-title">Mesures simulées</span>
+        <div class="units" role="group" aria-label="Unité de glucose" hidden>
+          <button type="button" data-unit="mmol" aria-pressed="true">mmol/L</button>
+          <button type="button" data-unit="mgdl" aria-pressed="false">mg/dL</button>
+        </div>
+      </figcaption>
     </figure>
   </div>
 </section>
