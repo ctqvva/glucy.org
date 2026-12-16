@@ -256,11 +256,10 @@ footer p { max-width: 60ch; }
 .demo-plot :is(.trace, .trace-range) { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .demo-plot .forecast { fill: #101e41; }
 .demo-plot .forecast-line { fill: none; stroke: #527cb7; stroke-width: 1.5; stroke-dasharray: 4 3; stroke-linecap: round; }
-.demo-plot .cursor-guide, .demo-plot .latest-guide { stroke: #c7d6f574; stroke-width: .8; }
-.demo-plot .latest-guide { stroke-dasharray: 3 3; opacity: .63; }
+.demo-plot .cursor-guide { stroke: #c7d6f574; stroke-width: .8; }
 .demo-plot .cursor-outer { fill: #d3ddf2; }
 .demo-plot .cursor-face { fill: #7aa9eb; }
-.demo-plot .cursor-ring { fill: none; stroke: #5d82ba; stroke-width: .525; }
+.demo-plot .cursor-ring { fill: none; stroke: #5d82ba; stroke-width: .68; }
 .demo-plot .cursor-center { fill: #070f2e; }
 .demo-plot .cursor-tooltip rect { fill: #264b8a; }
 .demo-plot .cursor-tooltip text { fill: #e3ecff; font: 600 3.1cqw var(--text); }
@@ -335,7 +334,7 @@ footer p { max-width: 60ch; }
   .demo-glucose, .demo-sensor, .demo-number svg { transition: none; }
 }
 
-.demo-plot .is-replaying :is(.forecast, .forecast-line, .latest-guide) { visibility: hidden; }
+.demo-plot .is-replaying :is(.forecast, .forecast-line) { visibility: hidden; }
 
 /* Use a light Android palette, not a dimmed dark panel. Range colors
    keep separate blue, amber and red hues on the pale chart surface. */
@@ -361,7 +360,7 @@ footer p { max-width: 60ch; }
   .demo-plot .axis-line { stroke: #9dadc8; opacity: .46; }
   .demo-plot .forecast { fill: #cbd9f3; }
   .demo-plot .forecast-line { stroke: #5273ad; }
-  .demo-plot .cursor-guide, .demo-plot .latest-guide { stroke: #6580ad; }
+  .demo-plot .cursor-guide { stroke: #6580ad; }
   .demo-plot .cursor-outer { fill: #4467a7; }
   .demo-plot .cursor-face { fill: #e4edff; }
   .demo-plot .cursor-ring { stroke: #8199c4; }
@@ -404,7 +403,7 @@ footer p { max-width: 60ch; }
   #download .dl-main { max-width: calc(100% - var(--phone-width) - 32px); min-block-size: calc(var(--phone-overhang) - 14px); }
 }
 
-/* Original homepage endpoint timing; the cursor layers scale together. */
+/* Pop only after the stroke arrives; scale all cursor layers at the final point. */
 @media (prefers-reduced-motion: no-preference) {
   .demo-plot .cursor-ink.is-arriving {
     transform-box: fill-box;

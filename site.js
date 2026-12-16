@@ -45,7 +45,7 @@
     let playbackDistance = null;
     let arriving = false;
     // The original homepage draws once, then lets the endpoint settle.
-    const leadDelay = 150, drawDuration = 1600, arrivalAt = 1500;
+    const leadDelay = 150, drawDuration = 1600;
     const bezier = (t, a, b) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
     const drawEase = (x) => {
       // CSS cubic-bezier(.3, .1, .2, 1): solve x(t), then evaluate y(t).
@@ -169,23 +169,28 @@
         const startY = y(sampleAt(start));
         const firstStep = Math.max(1, x(start + 1));
         const slope = Math.max(-1, Math.min(1, (y(sampleAt(start + 1)) - startY) / firstStep));
-        // The website suggests the same trace; only the phone has a time scale.
-        // Leave the text and buttons alone, then join on the plot's own tangent.
-        const baseline = Math.max(startY + 27, Math.max(...cta.map(rect => rect.bottom)) - bounds.top + 39);
-        const turn = Math.min(-44, Math.max(edge * .27, Math.max(...cta.map(rect => rect.right)) - bounds.left + 18));
-        const handle = Math.min(32, -turn * .24);
-        const leadPath = `M${edge},${baseline + 9}
-          C${edge + span * .12},${baseline + 31} ${edge + span * .21},${baseline - 16} ${edge + span * .36},${baseline - 8}
-          S${turn - span * .09},${baseline + 15} ${turn},${baseline + 6}
-          C${turn * .51},${baseline + 5} ${-handle},${startY - slope * handle} 0,${startY}`;
-        const leadDefs = node("defs");
-        const ink = node("linearGradient", { id: "demo-lead-ink", gradientUnits: "userSpaceOnUse",
-          x1: edge, x2: 0, y1: 0, y2: 0 }, null, leadDefs);
-        for (const [offset, opacity] of [[0, .23], [.45, .49], [.83, .78], [1, 1]]) {
-          node("stop", { offset, "stop-color": "var(--demo-line)", "stop-opacity": opacity }, null, ink);
-        }
+        // Reuse the published homepage’s fictional day and five-minute sampling.
+        // Leave the left trace under the buttons, then meet the phone plot’s tangent.
+        const buttonBottom = Math.max(...cta.map(rect => rect.bottom)) - bounds.top;
+        const downloadTop = $("download").getBoundingClientRect().top - bounds.top;
+        const baseline = Math.max(startY + 45, buttonBottom + Math.min(115, (downloadTop - buttonBottom) * .63));
+        const turn = Math.min(-44, Math.max(edge * .29, Math.max(...cta.map(rect => rect.right)) - bounds.left + 18));
+        const meal = (h, at, amp) => {
+          const phase = ((h - at) % 24 + 24) % 24 / .95;
+          return amp * phase * Math.exp(1 - phase);
+        };
+        const glucose = (h) => 5.5 + .45 * Math.sin((h - 3) / 24 * 2 * Math.PI)
+          + meal(h, 7.5, 3.1) + meal(h, 13, 2.5) + meal(h, 19.5, 4.4)
+          + .14 * Math.sin(h * 5.3) + .09 * Math.sin(h * 11.7 + 1);
+        const leadPath = Array.from({ length: 145 }, (_, i) => {
+          const xx = edge + i / 144 * span;
+          const yy = baseline + (7 - glucose(8.5 + i / 12)) * 12;
+          const f = Math.max(0, Math.min(1, (xx - turn) / -turn));
+          const blend = f * f * (3 - 2 * f);
+          return `${i ? "L" : "M"}${xx.toFixed(2)},${(yy + (startY + xx * slope - yy) * blend).toFixed(2)}`;
+        }).join("");
         lead = node("path", { class: "trace trace-lead", d: leadPath, pathLength: 1,
-          stroke: "url(#demo-lead-ink)", "aria-hidden": "true", "pointer-events": "none" });
+          stroke: "var(--demo-line)", "aria-hidden": "true", "pointer-events": "none" });
       }
       const points = Array.from({ length: TOTAL - start + 1 }, (_, step) => {
         const i = start + step;
@@ -215,12 +220,11 @@
       const fractionInside = (progress) =>
         Math.max(0, Math.min(1, (progress * wholeLength - leadLength) / traceLength));
       node("path", { class: "forecast-line", d: `M${right},${endY} Q${right + (W-right)*.45},${forecastMidY} ${W},${forecastEndY}` });
-      node("line", { class: "latest-guide", x1: W*.09, x2: W, y1: y(data[TOTAL]), y2: y(data[TOTAL]) });
       const guide = node("line", { class: "cursor-guide", y1: top, y2: bottom });
       const cursor = node("g");
       const cursorInk = node("g", { class: "cursor-ink" }, null, cursor);
       // Same layer ratios as drawDashboardCursorMarkers in Android.
-      for (const [cls, radius] of [["cursor-outer", 5], ["cursor-face", 4.1], ["cursor-ring", 3.3], ["cursor-center", 1.05]]) {
+      for (const [cls, radius] of [["cursor-outer", 6.5], ["cursor-face", 5.3], ["cursor-ring", 4.25], ["cursor-center", 1.35]]) {
         node("circle", { class: cls, r: radius }, null, cursorInk);
       }
       const tooltip = node("g", { class: "cursor-tooltip", "pointer-events": "none" });
@@ -245,10 +249,10 @@
           for (const layer of [trace, rangeTrace]) revealLayer(layer, fractionInside(progress));
         },
         setMarker(i, playing, arriving) {
-          const showMarker = !playing || arriving;
+          const showMarker = !playing;
           cursorInk.style.visibility = showMarker ? "" : "hidden";
           cursorInk.classList.toggle("is-arriving", arriving);
-          guide.style.visibility = showMarker ? "" : "hidden";
+          guide.style.visibility = showMarker && i !== TOTAL ? "" : "hidden";
           const cx = x(i), cy = y(data[i]);
           for (const attr of ["x1", "x2"]) guide.setAttribute(attr, cx);
           cursor.setAttribute("transform", `translate(${cx} ${cy})`);
@@ -288,9 +292,9 @@
         playbackDistance = t === 0 || t === 1 ? t : drawEase(t);
         selected = range.indexAtProgress(playbackDistance);
         replaySample ||= selected > range.start;
-        arriving ||= elapsed >= arrivalAt;
         if (t === 1) {
           playing = false;
+          arriving = true;
           playbackDistance = null;
         }
         display();
@@ -345,13 +349,18 @@
     const displayUnitButtons = () => {
       for (const b of units) b.setAttribute("aria-pressed", String(b.dataset.unit === unit));
     };
-    for (const b of units) b.addEventListener("click", () => {
-      unit = b.dataset.unit;
+    const setUnit = (value) => {
+      unit = value === "mg/dL" || value === "mgdl" ? "mgdl" : "mmol";
       store.set("unit", unit);
       displayUnitButtons();
       draw();
-    });
+      demoTabs?.refreshUnits();
+    };
+    const demoTabs = window.mountGlucyDemoTabs?.({ data, fmt, unitLabel, setUnit, step: STEP,
+      leaveDashboard: () => { if (playing) select(TOTAL); } });
+    for (const b of units) b.addEventListener("click", () => setUnit(b.dataset.unit));
     displayUnitButtons();
+    demoTabs?.refreshUnits();
     svg.removeAttribute("hidden");
     document.querySelector(".dashboard .units").hidden = false;
     document.querySelector(".demo-controls").hidden = false;
