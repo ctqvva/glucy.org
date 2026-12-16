@@ -15,13 +15,13 @@
   /* ---- Interactive dashboard: a fixed fictional evening, never live sensor data ---- */
   const svg = $("chart");
   if (svg) {
-    const MGDL = 18.016;
+    const MGDL = 18.016, LOW = 3.9, HIGH = 8.4, MAX = 16.8;
     const DAY_END = 22 * 60 + 30;
     const STEP = 5;
     const TOTAL = 72 * 60 / STEP;
     // Entirely fictional control points.
     const anchors = [[0, 6.0], [130, 6.8], [164, 8.5], [212, 5.9], [335, 6.6], [410, 8.2], [492, 5.8], [576, 6.7], [621, 6.2], [671, 5.3], [694, 5.8], [712, 8.5],
-      [736, 6.4], [762, 6.0], [781, 7.8], [798, 6.8], [819, 6.4], [825, 5.86], [830, 5.62], [834, 5.45], [838, 5.71], [842, 5.55], [846, 5.79], [850, 5.71], [853, 6.04], [856, 6.38], [859, 7.24], [862, 8.19], [864, 8.2]];
+      [736, 6.4], [762, 6.0], [781, 7.8], [798, 6.8], [819, 6.4], [825, 6.05], [829, 5.52], [833, 4.65], [836, 3.75], [839, 3.71], [843, 4.3], [847, 5.95], [850, 7.45], [853, 8.72], [856, 8.79], [859, 8.03], [861, 8.17], [864, 7.02]];
     const data = Array.from({ length: TOTAL + 1 }, (_, idx) => {
       const cursor = anchors.findIndex(([i]) => i >= idx);
       if (cursor === 0) return anchors[0][1];
@@ -66,6 +66,15 @@
       parent.appendChild(n);
       return n;
     };
+    const velocityAt = (i) => {
+      const prior = Math.max(0, i - 3);
+      return i === prior ? 0 : (data[i] - data[prior]) * MGDL / ((i - prior) * STEP);
+    };
+    const arrowRotation = (velocity) => {
+      const magnitude = Math.abs(velocity);
+      return magnitude <= .5 ? 0 : -Math.sign(velocity) *
+        Math.min(90, magnitude < 1 ? 90 * (magnitude - .5) : 45 * magnitude);
+    };
     const display = () => {
       const shown = replaySample ? selected : TOTAL;
       svg.classList.toggle("is-replaying", playing);
@@ -73,10 +82,23 @@
       replay.dataset.mode = ["play","pause","now"][playbackMode];
       replay.setAttribute("aria-label", playbackLabels[playbackMode]);
       replay.title = playbackLabels[playbackMode];
-      const slope = data[shown] - data[Math.max(0, shown - 3)];
-      const arrow = slope > .8 ? "↑" : slope > .3 ? "↗" : slope < -.8 ? "↓" : slope < -.3 ? "↘" : "→";
+      const hero = document.querySelector(".demo-glucose");
+      const sensor = document.querySelector(".demo-sensor");
+      // Same dead zone, rotation curve and directional corner weights as the app.
+      const velocity = velocityAt(shown);
+      const direction = Math.max(-90, Math.min(90, -velocity * 25)) * Math.PI / 180;
+      const corners = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y]) => {
+        const dot = (Math.cos(direction) * x + Math.sin(direction) * y) * Math.SQRT1_2;
+        return dot >= 0 ? .88 - .8 * dot : .88 - .12 * dot;
+      });
+      const radii = (limits) => limits.map(([lo,hi], i) => (lo + (hi - lo) * corners[i]) * .225 + "cqw").join(" ");
+      hero.style.borderRadius = radii([[22,52],[8,24],[8,24],[22,46]]);
+      sensor.style.borderRadius = radii([[8,24],[20,46],[22,52],[8,24]]);
+      hero.dataset.tone = data[shown] < LOW ? "low" : data[shown] > HIGH ? "high" : "range";
       $("val").textContent = fmt(data[shown]);
-      $("arrow").style.transform = "rotate(" + ({ "↑": -90, "↗": -42, "↘": 42, "↓": 90 }[arrow] || 0) + "deg)";
+      $("arrow").style.transform = `rotate(${arrowRotation(velocity)}deg)`;
+      $("demo-row-reading").querySelector("svg").style.transform = `rotate(${arrowRotation(velocity)}deg)`;
+      $("demo-prev-reading").querySelector("svg").style.transform = `rotate(${arrowRotation(velocityAt(Math.max(shown - 1, 0)))}deg)`;
       $("demo-row-time").textContent = timestamp(shown);
       $("demo-row-value").textContent = fmt(data[shown]);
       $("demo-prev-time").textContent = timestamp(Math.max(shown - 1, 0));
@@ -98,13 +120,21 @@
       const left = 0, right = W * .82, top = 0, bottom = H * .943;
       // The Today tiles stay on the sample day when the chart range changes.
       const sample = data.slice(TOTAL - DAY_END / STEP);
-      $("demo-tir").textContent = Math.round(100 * sample.filter(v => v >= 3.9 && v <= 10).length / sample.length) + "%";
+      const highCount = sample.filter(v => v > HIGH).length;
+      const lowCount = sample.filter(v => v < LOW).length;
+      const inCount = sample.length - highCount - lowCount;
+      $("demo-tir").textContent = Math.round(100 * inCount / sample.length) + "%";
+      document.querySelectorAll(".demo-tir-bar i").forEach((el, i) => {
+        el.style.flexGrow = [highCount, inCount, lowCount][i];
+      });
       const mean = sample.reduce((a, v) => a + v, 0) / sample.length;
       $("demo-mean").textContent = fmt(mean);
+      // The app’s glucose-derived estimate, calculated from the fictional day.
+      $("demo-a1c").textContent = num.format(3.31 + .02392 * mean * MGDL) + "%";
       $("demo-cv").textContent = num.format(Math.sqrt(sample.reduce((s, v) => s + (v - mean) ** 2, 0) / sample.length) / mean * 100) + "%";
       const x = (i) => left + (i - start) / (TOTAL - start) * (right - left);
-      const y = (v) => bottom - v / 16.8 * (bottom - top);
-      node("rect", { class: "target-band", x: left, y: y(8.4), width: W, height: y(3) - y(8.4) });
+      const y = (v) => bottom - v / MAX * (bottom - top);
+      node("rect", { class: "target-band", x: left, y: y(HIGH), width: W, height: y(LOW) - y(HIGH) });
       for (const v of [0, 2, 4, 6, 8, 10, 12, 14, 16]) {
         node("line", { class: "axis-line", x1: left, x2: W, y1: y(v), y2: y(v) });
         if (v <= 12) node("text", { class: "axis-label", x: W * .035, y: y(v) + 3 }, unit === "mgdl" ? fmt(v) : v);
@@ -126,8 +156,19 @@
         ? `M${leadX - 1},${leadY + 8} C${leadX * .87},${leadY - 5} ${leadX * .74},${leadY + 23} ${leadX * .59},${leadY + 7} S${leadX * .35},${leadY - 28} ${leadX * .22},${leadY - 19} S${leadX * .08},${entryY} 0,${entryY}`
         : `M0,${entryY}`;
       const path = outside + data.slice(start + 1).map((v, i) => `L${x(start + i + 1).toFixed(2)},${y(v).toFixed(2)}`).join("");
-      node("path", { class: "forecast", d: `M${right},${y(data[TOTAL])} Q${right + 10},${y(data[TOTAL]) - 9} ${W},${y(data[TOTAL]) - 14} V${y(data[TOTAL]) + 10} Q${right + 10},${y(data[TOTAL]) + 6} ${right},${y(data[TOTAL])}Z` });
-      const trace = node("path", { class: "trace", d: path, stroke: "var(--demo-line)", pathLength: 1 });
+      const endY = y(data[TOTAL]);
+      const forecastEndY = y(data[TOTAL] + velocityAt(TOTAL) * 18 / MGDL);
+      const forecastMidY = (endY + forecastEndY) / 2;
+      node("path", { class: "forecast", d: `M${right},${endY} Q${right + (W-right)*.45},${forecastMidY - 5} ${W},${forecastEndY - 9} V${forecastEndY + 9} Q${right + (W-right)*.45},${forecastMidY + 5} ${right},${endY}Z` });
+      const defs = node("defs");
+      const colors = node("linearGradient", { id: "demo-range-ink", gradientUnits: "userSpaceOnUse",
+        x1: 0, x2: 0, y1: top, y2: bottom }, null, defs);
+      for (const [offset, color] of [
+        [0, "var(--demo-high)"], [1 - HIGH / MAX, "var(--demo-high)"],
+        [1 - HIGH / MAX, "var(--demo-line)"], [1 - LOW / MAX, "var(--demo-line)"],
+        [1 - LOW / MAX, "var(--demo-low)"], [1, "var(--demo-low)"],
+      ]) node("stop", { offset, "stop-color": color }, null, colors);
+      const trace = node("path", { class: "trace", d: path, stroke: "url(#demo-range-ink)", pathLength: 1 });
       const introElapsed = performance.now() - introAt;
       if (!reduceMotion.matches && introElapsed < 1450) {
         trace.classList.add("trace-intro");
@@ -138,7 +179,7 @@
         remainingLength.push(remainingLength[remainingLength.length - 1] + Math.hypot(x(i) - x(i - 1), y(data[i]) - y(data[i - 1])));
       }
       const traceLength = trace.getTotalLength();
-      node("path", { class: "forecast-line", d: `M${right},${y(data[TOTAL])} Q${right + (W-right)*.45},${y(data[TOTAL]) - 9} ${W},${y(data[TOTAL]) - 14}` });
+      node("path", { class: "forecast-line", d: `M${right},${endY} Q${right + (W-right)*.45},${forecastMidY} ${W},${forecastEndY}` });
       node("line", { class: "latest-guide", x1: W*.09, x2: W, y1: y(data[TOTAL]), y2: y(data[TOTAL]) });
       const guide = node("line", { class: "cursor-guide", y1: top, y2: bottom });
       const cursor = node("g");
