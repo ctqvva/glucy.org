@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
-<script type="application/json" id="strings">{"Phone": "Telefon", "Wear OS": "Wear OS", "Second installation": "Zweitinstallation", "Wear OS, second installation": "Wear OS, Zweitinstallation", "Install on the watch": "Auf der Uhr installieren", "A separate phone app with its own data": "Eine separate Telefon-App mit eigenen Daten", "The matching separate app on a watch": "Die passende separate App für die Uhr", "Released {date} · Android 8.0 or newer": "Veröffentlicht am {date} · Android 8.0 oder neuer", "Nightly · {date}": "Nightly · {date}", "Copied": "Kopiert", "MB": "MB", "Example data": "Beispieldaten", "Latest reading": "Letzter Messwert", "Replay": "Wiedergabe", "Pause": "Pause", "Pizza": "Pizza", "Journal": "Tagebuch", "Sample reading": "Beispielwert"}</script>
+<script type="application/json" id="strings">{"Phone": "Telefon", "Wear OS": "Wear OS", "Second installation": "Zweitinstallation", "Wear OS, second installation": "Wear OS, Zweitinstallation", "Install on the watch": "Auf der Uhr installieren", "A separate phone app with its own data": "Eine separate Telefon-App mit eigenen Daten", "The matching separate app on a watch": "Die passende separate App für die Uhr", "Released {date} · Android 8.0 or newer": "Veröffentlicht am {date} · Android 8.0 oder neuer", "Nightly · {date}": "Nightly · {date}", "Copied": "Kopiert", "MB": "MB", "Example data": "Beispieldaten"}</script>
 <script src="../site.js" defer></script>
 </head>
 <body>
@@ -33,7 +33,7 @@
 </header>
 
 <main>
-<section class="hero hero-showcase">
+<section class="hero">
   <div class="wrap">
     <div class="intro">
       <h1 class="lockup">
@@ -44,34 +44,41 @@
         </picture>
       </h1>
       <p class="say"><strong>Eine Open-Source-App für Glukosemonitoring auf Android.</strong> Sie liest Libre, Dexcom, Sibionics und sieben weitere Sensorfamilien selbst aus und speichert die Werte auf deinem Telefon. Früher JugglucoNG.</p>
-      <div class="cta">
+    </div>
+    <div class="cta">
       <a class="btn primary" id="hero-dl" href="#download">Für Android herunterladen <small>APK</small></a>
       <a class="btn" href="../docs/">Dokumentation lesen</a>
     </div>
-    </div>
+  </div>
 
-    <figure class="dashboard" aria-labelledby="demo-title">
-      <figcaption class="demo-caption">
+  <figure class="chart">
+    <div class="readout">
+      <div class="val"><b id="val">6.4</b><span id="arrow">→</span></div>
+      <div class="units" role="group" aria-label="Glukoseeinheit">
+        <button type="button" id="unit-mmol" data-unit="mmol" aria-pressed="true">mmol/L</button>
+        <button type="button" id="unit-mgdl" data-unit="mgdl" aria-pressed="false">mg/dL</button>
+      </div>
+    </div>
+    <svg id="chart" role="img" aria-label="Beispielhafter Glukoseverlauf der letzten zwölf Stunden, der Zielbereich ist hinterlegt"></svg>
+    <aside class="dashboard" aria-labelledby="demo-title">
+      <div class="demo-caption">
         <span id="demo-title" class="demo-badge"><span aria-hidden="true"></span>Beispieldaten</span>
-        <div class="units" role="group" aria-label="Glukoseeinheit" hidden>
-          <button type="button" data-unit="mmol" aria-pressed="true">mmol/L</button>
-          <button type="button" data-unit="mgdl" aria-pressed="false">mg/dL</button>
-        </div>
-      </figcaption>
+
+      </div>
       <div class="demo-screen">
         <div class="demo-status" aria-hidden="true"><span>13:24</span><span class="demo-island"><b id="island-reading">6.1</b><span>→</span></span><svg class="demo-status-icons" viewBox="0 0 70 12" aria-hidden="true"><path d="M4 5a2 2 0 1 1 2 2H4zm2 0h8m-2 0v3M21 3v6m4-8v10m4-7v4M36 5a9 9 0 0 1 12 0m-10 2a6 6 0 0 1 8 0m-6 2a3 3 0 0 1 4 0M55 2h12v8H55zM69 4v4"/><path d="M57 4h6v4h-6z" fill="currentColor" stroke="none"/></svg></div>
         <div class="demo-plot">
-          <svg id="chart" role="img" aria-labelledby="demo-title" hidden></svg>
+          <svg id="demo-chart" role="img" aria-labelledby="demo-title" hidden></svg>
           <noscript><svg class="demo-static" viewBox="0 0 540 192" aria-label="Beispieldaten" role="img"><path d="M0 128H540M0 70H540" stroke="currentColor" opacity=".14"/><path d="M0 126Q25 124 55 130T111 116T167 123Q195 132 223 134T279 103T335 60T391 92T447 81T503 114T540 112" fill="none" stroke="#7197ff" stroke-width="3"/><circle cx="503" cy="114" r="10" fill="#eff3fc"/><circle cx="503" cy="114" r="6.8" fill="none" stroke="#9eacd1"/><circle cx="503" cy="114" r="2.4" fill="#131b37"/></svg></noscript>
         </div>
         <div class="demo-reading">
-          <div class="demo-glucose"><strong id="val">6.1</strong><svg id="arrow" class="demo-arrow" width="72" height="72" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16h23m-10-10 10 10-10 10"/></svg></div>
+          <div class="demo-glucose"><strong id="demo-val">6.1</strong><svg id="demo-arrow" class="demo-arrow" width="72" height="72" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16h23m-10-10 10 10-10 10"/></svg></div>
           <div class="demo-sensor" aria-label="Beispielsensor · Sensordauer"><span class="demo-signal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-13v10m4-7v4"/></svg>0.2</span><span class="demo-serial">Beispielsensor</span><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5zM8 3v5m8-5v5M5 11h14"/></svg>10 / 28</b></div>
         </div>
         <div class="demo-controls" hidden>
           <label class="sr-only" for="demo-scrub">Glukoseverlauf durchsuchen</label>
           <input class="sr-only" id="demo-scrub" type="range" min="0" max="864" value="864" step="1">
-          <div class="demo-ranges" role="group" aria-label="Diagrammzeitraum"><span class="demo-calendar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM8 3v5m8-5v5M4 10h16m-12 5h.01m4 0h.01m4 0h.01"/></svg></span><button type="button" data-hours="1" aria-pressed="false">1H</button><button type="button" data-hours="3" aria-pressed="true">3H</button><button type="button" data-hours="6" aria-pressed="false">6H</button><button type="button" data-hours="12" aria-pressed="false">12H</button><button type="button" data-hours="24" aria-pressed="false">24H</button><button type="button" data-hours="72" aria-pressed="false">3D</button></div>
+          <div class="demo-ranges" role="group" aria-label="Diagrammzeitraum"><span class="demo-calendar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM8 3v5m8-5v5M4 10h16m-12 5h.01m4 0h.01m4 0h.01"/></svg></span><button type="button" data-hours="1" aria-pressed="false">1H</button><button type="button" data-hours="3" aria-pressed="true"><svg class="range-clock" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm.75 3.5h-1.5v5.1l3 2 0.83-1.25-2.33-1.56V3.5Z"/></svg>3H</button><button type="button" data-hours="6" aria-pressed="false">6H</button><button type="button" data-hours="12" aria-pressed="false">12H</button><button type="button" data-hours="24" aria-pressed="false">24H</button><button type="button" data-hours="72" aria-pressed="false">3D</button></div>
         </div>
         <dl class="demo-stats" hidden>
           <div class="demo-today"><dt>Heute ⌃</dt></div>
@@ -92,12 +99,9 @@
       </div>
         <span class="demo-gesture" aria-hidden="true"></span>
       </div>
-      <button class="demo-play" id="demo-play" type="button" hidden>
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="play-icon" d="M5 3.5 12 8l-7 4.5z"/><path class="pause-icon" d="M5 4h2v8H5zM9 4h2v8H9z"/></svg>
-            <span id="demo-play-label">Wiedergabe</span>
-          </button>
-    </figure>
-  </div>
+
+    </aside>
+  </figure>
 </section>
 
 <div class="wrap">
