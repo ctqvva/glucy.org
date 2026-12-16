@@ -52,7 +52,6 @@
 
     <figure class="dashboard" aria-labelledby="demo-title">
       <div class="demo-screen">
-        <div class="demo-status" aria-hidden="true"><span>22:30</span><span class="demo-status-pill"><b id="demo-status-value">7.1</b><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 50H80M52.5 22.5L80 50 52.5 77.5"/></svg></span><span class="demo-status-system"><svg viewBox="0 0 70 14"><path d="M2 10H7V7H12V4H17V1H22M29 5q8-7 16 0M33 8q4-4 8 0M36 11h2M53 3h12v8H53zM67 5v4"/></svg></span></div>
       <div class="demo-reading">
         <div class="demo-glucose">
           <div class="demo-number"><b id="val">7.1</b><svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 50H80M52.5 22.5L80 50 52.5 77.5"/></svg></div>
@@ -67,6 +66,13 @@
         <svg id="chart" role="img" aria-label="Beispieldaten" hidden></svg>
         <noscript><svg class="demo-static" viewBox="0 0 540 192" aria-label="Beispieldaten" role="img"><path d="M0 128H540M0 70H540" stroke="currentColor" opacity=".14"/><path d="M0 126Q25 124 55 130T111 116T167 123Q195 132 223 134T279 103T335 60T391 92T447 81T503 114T540 112" fill="none" stroke="#7197ff" stroke-width="3"/><circle cx="503" cy="114" r="7" class="cursor-outer"/><circle cx="503" cy="114" r="5.74" class="cursor-face"/><circle cx="503" cy="114" r="4.62" class="cursor-ring"/><circle cx="503" cy="114" r="1.47" class="cursor-center"/></svg></noscript>
       </div>
+      <button class="demo-replay" id="demo-replay" type="button" aria-label="Replay" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path data-icon="play" d="M8 5.2a1 1 0 0 1 1.5-.86l10 6.8a1 1 0 0 1 0 1.72l-10 6.8A1 1 0 0 1 8 18.8Z"/>
+          <path data-icon="pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/>
+          <path data-icon="now" d="M4 10.5h11.4l-3.1-3.1 2.1-2.1 6.7 6.7-6.7 6.7-2.1-2.1 3.1-3.1H4z"/>
+        </svg>
+      </button>
       <div class="demo-controls" hidden>
         <label class="sr-only" for="demo-scrub">Glukoseverlauf erkunden</label>
         <input id="demo-scrub" type="range" min="0" max="72" value="72" step="1">

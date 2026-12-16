@@ -37,6 +37,18 @@
     let range = null;
     let dragging = false;
     let frame = 0;
+    let playbackFrame = 0;
+    let playing = false;
+    let replaySample = false;
+    let introAt = performance.now();
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const replay = $("demo-replay");
+    const playbackLabels = {
+      en: ["Replay", "Pause replay", "Back to now"],
+      de: ["Wiedergabe", "Wiedergabe pausieren", "Zurück zu jetzt"],
+      fr: ["Rejouer", "Mettre en pause", "Revenir à maintenant"],
+      ru: ["Воспроизвести", "Приостановить", "Вернуться к текущему"],
+    }[lang] || ["Replay", "Pause replay", "Back to now"];
     const units = [...document.querySelectorAll(".dashboard .units button")];
     const hourButtons = [...document.querySelectorAll(".demo-ranges button")];
     const scrub = $("demo-scrub");
@@ -55,19 +67,26 @@
       return n;
     };
     const display = () => {
-      const shown = TOTAL;
+      const shown = replaySample ? selected : TOTAL;
+      svg.classList.toggle("is-replaying", playing);
+      const playbackMode = playing ? 1 : selected < TOTAL ? 2 : 0;
+      replay.dataset.mode = ["play","pause","now"][playbackMode];
+      replay.setAttribute("aria-label", playbackLabels[playbackMode]);
+      replay.title = playbackLabels[playbackMode];
       const slope = data[shown] - data[Math.max(0, shown - 3)];
       const arrow = slope > .8 ? "↑" : slope > .3 ? "↗" : slope < -.8 ? "↓" : slope < -.3 ? "↘" : "→";
       $("val").textContent = fmt(data[shown]);
       $("arrow").style.transform = "rotate(" + ({ "↑": -90, "↗": -42, "↘": 42, "↓": 90 }[arrow] || 0) + "deg)";
       $("demo-row-time").textContent = timestamp(shown);
-      $("demo-status-value").textContent = fmt(data[shown]);
       $("demo-row-value").textContent = fmt(data[shown]);
-      $("demo-prev-time").textContent = timestamp(shown - 1);
-      $("demo-prev-value").textContent = fmt(data[shown - 1]);
+      $("demo-prev-time").textContent = timestamp(Math.max(shown - 1, 0));
+      $("demo-prev-value").textContent = fmt(data[Math.max(shown - 1, 0)]);
       scrub.value = selected;
       scrub.setAttribute("aria-valuetext", `${timestamp(selected)} · ${fmt(data[selected])} ${unitLabel()}`);
-      if (range) range.setMarker(hover ?? selected);
+      if (range) {
+        range.setMarker(hover ?? selected);
+        range.reveal(playing ? selected : TOTAL);
+      }
     };
     const draw = () => {
       const W = svg.clientWidth;
@@ -108,7 +127,17 @@
         : `M0,${entryY}`;
       const path = outside + data.slice(start + 1).map((v, i) => `L${x(start + i + 1).toFixed(2)},${y(v).toFixed(2)}`).join("");
       node("path", { class: "forecast", d: `M${right},${y(data[TOTAL])} Q${right + 10},${y(data[TOTAL]) - 9} ${W},${y(data[TOTAL]) - 14} V${y(data[TOTAL]) + 10} Q${right + 10},${y(data[TOTAL]) + 6} ${right},${y(data[TOTAL])}Z` });
-      node("path", { class: "trace", d: path, stroke: "var(--demo-line)" });
+      const trace = node("path", { class: "trace", d: path, stroke: "var(--demo-line)", pathLength: 1 });
+      const introElapsed = performance.now() - introAt;
+      if (!reduceMotion.matches && introElapsed < 1450) {
+        trace.classList.add("trace-intro");
+        trace.style.animationDelay = `-${introElapsed}ms`;
+      }
+      const remainingLength = [0];
+      for (let i = TOTAL; i > start; i--) {
+        remainingLength.push(remainingLength[remainingLength.length - 1] + Math.hypot(x(i) - x(i - 1), y(data[i]) - y(data[i - 1])));
+      }
+      const traceLength = trace.getTotalLength();
       node("path", { class: "forecast-line", d: `M${right},${y(data[TOTAL])} Q${right + (W-right)*.45},${y(data[TOTAL]) - 9} ${W},${y(data[TOTAL]) - 14}` });
       node("line", { class: "latest-guide", x1: W*.09, x2: W, y1: y(data[TOTAL]), y2: y(data[TOTAL]) });
       const guide = node("line", { class: "cursor-guide", y1: top, y2: bottom });
@@ -125,6 +154,11 @@
       const timeText = node("text", { "text-anchor": "middle", y: 14 }, "", timeChip);
       range = {
         x: left, right, start,
+        reveal(i) {
+          if (playing) trace.classList.remove("trace-intro");
+          trace.style.strokeDasharray = i === TOTAL ? "" : "1";
+          trace.style.strokeDashoffset = i === TOTAL ? "" : remainingLength[TOTAL - i] / traceLength;
+        },
         setMarker(i) {
           const cx = x(i), cy = y(data[i]);
           for (const attr of ["x1", "x2"]) guide.setAttribute(attr, cx);
@@ -141,7 +175,37 @@
       scrub.max = TOTAL;
       display();
     };
+    const stopReplay = () => {
+      cancelAnimationFrame(playbackFrame);
+      playing = false;
+    };
+    replay.addEventListener("click", () => {
+      if (!range) return;
+      introAt = -Infinity;
+      svg.querySelector(".trace-intro")?.classList.remove("trace-intro");
+      if (playing) { stopReplay(); display(); return; }
+      if (selected < TOTAL) { select(TOTAL); return; }
+      const start = range.start;
+      const duration = 4400;
+      const begin = performance.now();
+      playing = true;
+      replaySample = true;
+      hover = null;
+      selected = start;
+      display();
+      const advance = (now) => {
+        if (!playing) return;
+        const progress = Math.min(1, (now - begin) / duration);
+        selected = start + Math.floor(progress * (TOTAL - start));
+        if (progress === 1) stopReplay();
+        display();
+        if (playing) playbackFrame = requestAnimationFrame(advance);
+      };
+      playbackFrame = requestAnimationFrame(advance);
+    });
     const select = (i) => {
+      stopReplay();
+      replaySample = false;
       hover = null;
       selected = Math.max(Number(scrub.min), Math.min(TOTAL, i));
       display();
@@ -160,7 +224,7 @@
     svg.addEventListener("pointermove", (e) => {
       if (!range || !e.isPrimary) return;
       if (dragging) select(indexAt(e));
-      else if (e.pointerType === "mouse" || e.pointerType === "pen") {
+      else if (!playing && (e.pointerType === "mouse" || e.pointerType === "pen")) {
         hover = indexAt(e); display();
       }
     });
@@ -169,6 +233,8 @@
     scrub.addEventListener("input", () => select(Number(scrub.value)));
     for (const button of hourButtons) {
       button.addEventListener("click", () => {
+        stopReplay();
+        replaySample = false;
         hover = null;
         hours = Number(button.dataset.hours);
         selected = Math.max(selected, TOTAL - hours * 60 / STEP);
@@ -189,6 +255,7 @@
     svg.removeAttribute("hidden");
     document.querySelector(".dashboard .units").hidden = false;
     document.querySelector(".demo-controls").hidden = false;
+    replay.hidden = false;
     document.querySelector(".demo-stats").hidden = false;
     const queueDraw = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
     if (typeof ResizeObserver === "function") new ResizeObserver(queueDraw).observe(svg);
