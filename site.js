@@ -2,7 +2,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   /* Translations come from the page (build.py writes them); English is the key. */
-  const base = document.currentScript.src;
+  const base = document.currentScript.src || document.baseURI;
   const lang = document.documentElement.lang || "en";
   let strings = {};
   try { strings = JSON.parse($("strings").textContent); } catch { /* English */ }
@@ -164,7 +164,13 @@
         const i = leadStart + step;
         return [traceX(i), traceY(i)];
       });
-      const path = points.map(([xx, yy], i) => `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`).join("");
+      const pathFor = (samples) => samples.map(([xx, yy], i) => `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`).join("");
+      const join = start - leadStart;
+      // The lead-in is context, not a cursor racing across most of the page.
+      // Keep it drawn and play the in-app part of the same trace.
+      if (join) node("path", { class: "trace trace-lead", d: pathFor(points.slice(0, join + 1)),
+        stroke: "var(--demo-line)", "aria-hidden": "true", "pointer-events": "none" });
+      const path = pathFor(points.slice(join));
       const endY = y(data[TOTAL]);
       const forecastEndY = y(data[TOTAL] + velocityAt(TOTAL) * 18 / MGDL);
       const forecastMidY = (endY + forecastEndY) / 2;
@@ -183,7 +189,7 @@
       const rangeTrace = node("path", { class: "trace-range", d: path, stroke: "url(#demo-range-ink)",
         "clip-path": "url(#demo-range-region)", "pointer-events": "none", pathLength: 1 });
       const remainingLength = [0];
-      for (let i = points.length - 1; i > 0; i--) {
+      for (let i = points.length - 1; i > join; i--) {
         remainingLength.push(remainingLength[remainingLength.length - 1] +
           Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
       }
@@ -203,21 +209,14 @@
       node("rect", { width: 49, height: 20, x: -24.5, rx: 6 }, null, timeChip);
       const timeText = node("text", { "text-anchor": "middle", y: 14 }, "", timeChip);
       range = {
-        x: left, right, start, leadStart,
+        x: left, right, start,
         reveal(i) {
           for (const layer of [trace, rangeTrace]) {
             layer.style.strokeDasharray = i === TOTAL ? "" : "1";
-            layer.style.strokeDashoffset = i === TOTAL ? "" : remainingLength[TOTAL - Math.max(leadStart, i)] / traceLength;
+            layer.style.strokeDashoffset = i === TOTAL ? "" : remainingLength[TOTAL - Math.max(start, i)] / traceLength;
           }
         },
         setMarker(i) {
-          const inside = i >= start;
-          guide.setAttribute("visibility", inside ? "visible" : "hidden");
-          cursor.setAttribute("transform", `translate(${traceX(i)} ${y(sampleAt(i))})`);
-          if (!inside) {
-            for (const chip of [tooltip, timeChip]) chip.setAttribute("visibility", "hidden");
-            return;
-          }
           const cx = x(i), cy = y(data[i]);
           for (const attr of ["x1", "x2"]) guide.setAttribute(attr, cx);
           cursor.setAttribute("transform", `translate(${cx} ${cy})`);
@@ -239,22 +238,18 @@
     };
     const startReplay = () => {
       if (!range) return;
-      const { leadStart, start } = range;
-      const leadDuration = leadStart < start ? 520 : 0;
+      const { start } = range;
       const dashboardDuration = 3400;
       const begin = performance.now();
       playing = true;
       replaySample = true;
       hover = null;
-      selected = leadStart;
+      selected = start;
       display();
       const advance = (now) => {
         if (!playing) return;
-        const elapsed = now - begin;
-        const progress = Math.min(1, Math.max(0, (elapsed - leadDuration) / dashboardDuration));
-        selected = elapsed < leadDuration
-          ? leadStart + Math.floor((start - leadStart) * elapsed / leadDuration)
-          : start + Math.floor(progress * (TOTAL - start));
+        const progress = Math.min(1, Math.max(0, (now - begin) / dashboardDuration));
+        selected = start + Math.floor(progress * (TOTAL - start));
         if (progress === 1) stopReplay();
         display();
         if (playing) playbackFrame = requestAnimationFrame(advance);
@@ -375,8 +370,12 @@
       }
     };
 
-    fetch(new URL("releases.json", base), { cache: "no-cache" })
-      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    const snapshot = $("release-snapshot");
+    const releaseData = snapshot
+      ? Promise.resolve().then(() => JSON.parse(snapshot.textContent))
+      : fetch(new URL("releases.json", base), { cache: "no-cache" })
+          .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    releaseData
       .then(({ channels }) => {
         const s = channels.stable, n = channels.nightly;
         if (s) {
@@ -401,7 +400,11 @@
           rows($("dl-others"), s, true);
         }
         if (n) {
-          $("dl-nightly-cap").textContent = t("Nightly · {date}").replace("{date}", day(n.published));
+          const buildDate = /^nightly-(\d{4}-\d{2}-\d{2})(?:-|$)/.exec(n.tag)?.[1];
+          const nightlyDate = buildDate
+            ? new Date(buildDate).toLocaleDateString(lang, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
+            : day(n.published);
+          $("dl-nightly-cap").textContent = t("Nightly · {date}").replace("{date}", nightlyDate);
           rows($("dl-nightly"), n, false);
           $("dl-nightly").hidden = false;
         }
