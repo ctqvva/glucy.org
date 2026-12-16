@@ -58,48 +58,44 @@
           <button type="button" data-unit="mgdl" aria-pressed="false">mg/dL</button>
         </div>
       </figcaption>
-      <div class="demo-reading">
-        <div class="demo-glucose">
-          <div class="demo-reading-label"><span id="reading-label">Dernière mesure</span><span id="sample-time">22:30</span></div>
-          <div class="demo-number"><b id="val">7,1</b><span id="arrow">→</span><span id="reading-unit">mmol/L</span></div>
+      <div class="demo-screen">
+        <div class="demo-status" aria-hidden="true"><span>13:24</span><span class="demo-island"><b id="island-reading">6.1</b><span>→</span></span><svg class="demo-status-icons" viewBox="0 0 70 12" aria-hidden="true"><path d="M4 5a2 2 0 1 1 2 2H4zm2 0h8m-2 0v3M21 3v6m4-8v10m4-7v4M36 5a9 9 0 0 1 12 0m-10 2a6 6 0 0 1 8 0m-6 2a3 3 0 0 1 4 0M55 2h12v8H55zM69 4v4"/><path d="M57 4h6v4h-6z" fill="currentColor" stroke="none"/></svg></div>
+        <div class="demo-plot">
+          <svg id="chart" role="img" aria-labelledby="demo-title" hidden></svg>
+          <noscript><svg class="demo-static" viewBox="0 0 540 192" aria-label="Données d’exemple" role="img"><path d="M0 128H540M0 70H540" stroke="currentColor" opacity=".14"/><path d="M0 126Q25 124 55 130T111 116T167 123Q195 132 223 134T279 103T335 60T391 92T447 81T503 114T540 112" fill="none" stroke="#7197ff" stroke-width="3"/><circle cx="503" cy="114" r="10" fill="#eff3fc"/><circle cx="503" cy="114" r="6.8" fill="none" stroke="#9eacd1"/><circle cx="503" cy="114" r="2.4" fill="#131b37"/></svg></noscript>
         </div>
-        <div class="demo-sensor"><span>Capteur démo</span><b>4 <small>/ 15</small></b><small>Durée du capteur</small></div>
-      </div>
-      <div class="demo-plot">
-        <svg id="chart" role="img" aria-label="Données d’exemple" hidden></svg>
-        <noscript><svg class="demo-static" viewBox="0 0 540 192" aria-label="Données d’exemple" role="img"><path d="M0 128H540M0 70H540" stroke="currentColor" opacity=".14"/><path d="M0 126Q25 124 55 130T111 116T167 123Q195 132 223 134T279 103T335 60T391 92T447 81T503 114T540 112" fill="none" stroke="#7197ff" stroke-width="3"/><circle cx="503" cy="114" r="10" fill="#eff3fc"/><circle cx="503" cy="114" r="6.8" fill="none" stroke="#9eacd1"/><circle cx="503" cy="114" r="2.4" fill="#131b37"/></svg></noscript>
-      </div>
-      <div class="demo-controls" hidden>
-        <label class="sr-only" for="demo-scrub">Parcourir la courbe de glucose</label>
-        <input id="demo-scrub" type="range" min="0" max="72" value="72" step="1">
-        <div class="demo-actions">
-          <div class="demo-ranges" role="group" aria-label="Période">
-            <button type="button" data-hours="3" aria-pressed="false">3h</button>
-            <button type="button" data-hours="6" aria-pressed="true">6h</button>
-            <button type="button" data-hours="12" aria-pressed="false">12h</button>
-            <button type="button" data-hours="24" aria-pressed="false">24h</button>
-          </div>
-          <button class="demo-play" id="demo-play" type="button">
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="play-icon" d="M5 3.5 12 8l-7 4.5z"/><path class="pause-icon" d="M5 4h2v8H5zM9 4h2v8H9z"/></svg>
-            <span id="demo-play-label">Rejouer</span>
-          </button>
+        <div class="demo-reading">
+          <div class="demo-glucose"><strong id="val">6.1</strong><svg id="arrow" class="demo-arrow" width="72" height="72" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16h23m-10-10 10 10-10 10"/></svg></div>
+          <div class="demo-sensor" aria-label="Capteur démo · Durée du capteur"><span class="demo-signal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-13v10m4-7v4"/></svg>0.2</span><span class="demo-serial">Capteur démo</span><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5zM8 3v5m8-5v5M5 11h14"/></svg>10 / 28</b></div>
         </div>
-      </div>
-
-      <dl class="demo-stats" hidden>
-        <div><dt>Aujourd’hui</dt><dd>Exemple</dd></div>
-        <div><dt>Dans la cible</dt><dd id="demo-tir"></dd></div>
-        <div><dt>Moyenne</dt><dd id="demo-mean"></dd></div>
-        <div><dt>GMI</dt><dd title="—">—</dd></div>
-      </dl>
-      <div class="demo-row" aria-hidden="true"><span><span id="demo-row-time">22:30</span> <b>+</b></span><strong id="demo-row-reading">7.1 →</strong></div>
-      <div class="demo-nav" aria-hidden="true">
+        <div class="demo-controls" hidden>
+          <label class="sr-only" for="demo-scrub">Parcourir la courbe de glucose</label>
+          <input class="sr-only" id="demo-scrub" type="range" min="0" max="864" value="864" step="1">
+          <div class="demo-ranges" role="group" aria-label="Période du graphique"><span class="demo-calendar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM8 3v5m8-5v5M4 10h16m-12 5h.01m4 0h.01m4 0h.01"/></svg></span><button type="button" data-hours="1" aria-pressed="false">1H</button><button type="button" data-hours="3" aria-pressed="true">3H</button><button type="button" data-hours="6" aria-pressed="false">6H</button><button type="button" data-hours="12" aria-pressed="false">12H</button><button type="button" data-hours="24" aria-pressed="false">24H</button><button type="button" data-hours="72" aria-pressed="false">3D</button></div>
+        </div>
+        <dl class="demo-stats" hidden>
+          <div class="demo-today"><dt>Aujourd’hui ⌃</dt></div>
+          <div><dt>Moyenne</dt><dd id="demo-mean"></dd></div>
+          <div><dt>TIR</dt><dd id="demo-tir"></dd><span class="demo-tir-bar" aria-hidden="true"></span></div>
+          <div><dt>A1c</dt><dd>—</dd></div>
+          <div><dt>CV</dt><dd id="demo-cv"></dd></div>
+        </dl>
+        <div class="demo-history" aria-hidden="true">
+          <div class="demo-row"><span><time id="demo-row-time">13:22</time><b>+</b></span><strong id="demo-row-reading">6.1 →</strong></div>
+          <div class="demo-row"><span><time id="demo-prev-time">13:17</time><b>+</b></span><strong id="demo-prev-reading">6.0 →</strong></div>
+        </div>
+        <div class="demo-nav" aria-hidden="true">
         <span><svg viewBox="0 0 24 24"><path d="M4 17v-6m5 6V7m5 10V4m5 13v-8"/></svg>Statistiques</span>
-        <span><svg viewBox="0 0 24 24"><path d="M4 5h14M4 10h10M4 15h5m5 3 6-7 2 2-6 7-3 1z"/></svg>Journal</span>
         <span class=active><svg viewBox="0 0 24 24"><path d="M3 12l5-4 4 3 7-6M3 17h17"/></svg>Accueil</span>
         <span><svg viewBox="0 0 24 24"><path d="M9 10a4 4 0 0 0 0 5m6-5a4 4 0 0 1 0 5M6 7a8 8 0 0 0 0 11m12-11a8 8 0 0 1 0 11m-6-5h.01"/></svg>Capteurs</span>
         <span><svg viewBox="0 0 24 24"><path d="m10 3-.8 2.5-2.5 1-2.4-1.1-1.8 3 1.8 1.8v2.8l-1.8 1.8 1.8 3 2.4-1.1 2.5 1 .8 2.5h3l.8-2.5 2.5-1 2.4 1.1 1.8-3-1.8-1.8v-2.8l1.8-1.8-1.8-3-2.4 1.1-2.5-1L13 3zm2 6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>Réglages</span>
       </div>
+        <span class="demo-gesture" aria-hidden="true"></span>
+      </div>
+      <button class="demo-play" id="demo-play" type="button" hidden>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="play-icon" d="M5 3.5 12 8l-7 4.5z"/><path class="pause-icon" d="M5 4h2v8H5zM9 4h2v8H9z"/></svg>
+            <span id="demo-play-label">Rejouer</span>
+          </button>
     </figure>
   </div>
 </section>
