@@ -146,31 +146,38 @@
         node("text", { class: "axis-label", x: i === 0 ? 8 : x(index), y: H - 5, "text-anchor": i === 0 ? "start" : "middle" }, timestamp(index));
       }
       const bounds = svg.getBoundingClientRect();
-      // The line on the page is earlier readings from the same fictional series,
-      // not a decorative spline. Join them at the app's first visible sample.
-      const leadHours = matchMedia("(min-width: 801px)").matches ? 6 : 0;
-      const leadStart = start - leadHours * 60 / STEP;
-      const traceX = (i) => i >= start ? x(i) : (i - start) * (bounds.left + 1) / (start - leadStart);
-      const intro = document.querySelector(".hero-showcase .intro").getBoundingClientRect();
-      const clearCopy = Math.max(0, intro.bottom - bounds.top + 23 - y(HIGH));
-      const joinWidth = Math.max(16, bounds.left - intro.right - 10);
-      // A height-constrained layout raises the phone. Keep the outside trace
-      // under the copy and ease it back to the app’s actual plot coordinates.
-      const traceY = (i) => {
-        const q = Math.max(0, Math.min(1, -traceX(i) / joinWidth));
-        return y(sampleAt(i)) + clearCopy * q * q * (3 - 2 * q);
-      };
-      const points = Array.from({ length: TOTAL - leadStart + 1 }, (_, step) => {
-        const i = leadStart + step;
-        return [traceX(i), traceY(i)];
+      if (matchMedia("(min-width: 801px)").matches) {
+        const cta = [...document.querySelectorAll(".hero-showcase .cta a")].map(link => link.getBoundingClientRect());
+        const edge = -bounds.left - 2;
+        const span = -edge;
+        const startY = y(sampleAt(start));
+        const firstStep = Math.max(1, x(start + 1));
+        const slope = Math.max(-1, Math.min(1, (y(sampleAt(start + 1)) - startY) / firstStep));
+        // The website suggests the same trace; only the phone has a time scale.
+        // Leave the text and buttons alone, then join on the plot's own tangent.
+        const baseline = Math.max(startY + 27, Math.max(...cta.map(rect => rect.bottom)) - bounds.top + 39);
+        const turn = Math.min(-44, Math.max(edge * .27, Math.max(...cta.map(rect => rect.right)) - bounds.left + 18));
+        const handle = Math.min(32, -turn * .24);
+        const leadPath = `M${edge},${baseline + 9}
+          C${edge + span * .12},${baseline + 31} ${edge + span * .21},${baseline - 16} ${edge + span * .36},${baseline - 8}
+          S${turn - span * .09},${baseline + 15} ${turn},${baseline + 6}
+          C${turn * .51},${baseline + 5} ${-handle},${startY - slope * handle} 0,${startY}`;
+        const leadDefs = node("defs");
+        const ink = node("linearGradient", { id: "demo-lead-ink", gradientUnits: "userSpaceOnUse",
+          x1: edge, x2: 0, y1: 0, y2: 0 }, null, leadDefs);
+        for (const [offset, opacity] of [[0, .23], [.45, .49], [.83, .78], [1, 1]]) {
+          node("stop", { offset, "stop-color": "var(--demo-line)", "stop-opacity": opacity }, null, ink);
+        }
+        node("path", { class: "trace trace-lead", d: leadPath,
+          stroke: "url(#demo-lead-ink)", "aria-hidden": "true", "pointer-events": "none" });
+        node("path", { class: "trace-flow", d: leadPath, pathLength: 1,
+          stroke: "var(--demo-line)", "aria-hidden": "true", "pointer-events": "none" });
+      }
+      const points = Array.from({ length: TOTAL - start + 1 }, (_, step) => {
+        const i = start + step;
+        return [x(i), y(sampleAt(i))];
       });
-      const pathFor = (samples) => samples.map(([xx, yy], i) => `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`).join("");
-      const join = start - leadStart;
-      // The lead-in is context, not a cursor racing across most of the page.
-      // Keep it drawn and play the in-app part of the same trace.
-      if (join) node("path", { class: "trace trace-lead", d: pathFor(points.slice(0, join + 1)),
-        stroke: "var(--demo-line)", "aria-hidden": "true", "pointer-events": "none" });
-      const path = pathFor(points.slice(join));
+      const path = points.map(([xx, yy], i) => `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`).join("");
       const endY = y(data[TOTAL]);
       const forecastEndY = y(data[TOTAL] + velocityAt(TOTAL) * 18 / MGDL);
       const forecastMidY = (endY + forecastEndY) / 2;
@@ -189,7 +196,7 @@
       const rangeTrace = node("path", { class: "trace-range", d: path, stroke: "url(#demo-range-ink)",
         "clip-path": "url(#demo-range-region)", "pointer-events": "none", pathLength: 1 });
       const remainingLength = [0];
-      for (let i = points.length - 1; i > join; i--) {
+      for (let i = points.length - 1; i > 0; i--) {
         remainingLength.push(remainingLength[remainingLength.length - 1] +
           Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
       }
