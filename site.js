@@ -518,32 +518,29 @@
       return { tag, name: tag, published: release.published_at, notes: `${root}/tag/${tag}`, files };
     };
     const futureRelease = snapshot ? Promise.resolve(null) : renamedRelease().catch(() => null);
+    const renderStable = (s) => {
+      const phone = s.files.find((x) => x.kind === "phone");
+      $("dl-ver").textContent = "Glucy " + s.name;
+      $("dl-meta").textContent = t("Released {date} · Android 8.0 or newer").replace("{date}", day(s.published));
+      $("dl-notes").href = s.notes;
+      $("hero-dl").querySelector("small").textContent = s.name;
+      if (phone) {
+        main.href = new URL(phone.url, base).href;
+        main.querySelector("small").textContent = mb(phone.size);
+        $("dl-hash").hidden = !phone.sha256;
+        $("dl-sha").textContent = phone.sha256 || "";
+        $("dl-copy").onclick = phone.sha256 ? (e) => {
+          navigator.clipboard.writeText(phone.sha256)
+            .then(() => { e.target.textContent = t("Copied"); })
+            .catch(() => getSelection().selectAllChildren($("dl-sha")));
+        } : null;
+      }
+      rows($("dl-others"), s, true);
+    };
     releaseData.catch(() => ({ channels: {} }))
       .then(async ({ channels }) => {
         const current = channels.stable, n = channels.nightly;
-        const next = await futureRelease;
-        const s = next && (!current || new Date(current.published) <= new Date(next.published)) ? next : current;
-        if (s) {
-          const phone = s.files.find((x) => x.kind === "phone");
-          $("dl-ver").textContent = "Glucy " + s.name;
-          $("dl-meta").textContent = t("Released {date} · Android 8.0 or newer").replace("{date}", day(s.published));
-          $("dl-notes").href = s.notes;
-          $("hero-dl").querySelector("small").textContent = s.name;
-          if (phone) {
-            main.href = new URL(phone.url, base).href;
-            main.querySelector("small").textContent = mb(phone.size);
-            if (phone.sha256) {
-              $("dl-sha").textContent = phone.sha256;
-              $("dl-hash").hidden = false;
-              $("dl-copy").addEventListener("click", (e) => {
-                navigator.clipboard.writeText(phone.sha256)
-                  .then(() => { e.target.textContent = t("Copied"); })
-                  .catch(() => getSelection().selectAllChildren($("dl-sha")));
-              });
-            }
-          }
-          rows($("dl-others"), s, true);
-        }
+        if (current) renderStable(current);
         if (n) {
           const buildDate = /^nightly-(\d{4}-\d{2}-\d{2})(?:-|$)/.exec(n.tag)?.[1];
           const nightlyDate = buildDate
@@ -553,6 +550,8 @@
           rows($("dl-nightly"), n, false);
           $("dl-nightly").hidden = false;
         }
+        const next = await futureRelease;
+        if (next && (!current || new Date(current.published) <= new Date(next.published))) renderStable(next);
       })
       .catch(() => { /* The static GitHub links in the page stay as they are. */ });
   }
