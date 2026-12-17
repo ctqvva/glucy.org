@@ -12,32 +12,31 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
   };
 
-  /* ---- Interactive dashboard: a fixed fictional evening, never live sensor data ---- */
+  /* ---- Interactive dashboard: fictional readings on the viewer's clock ---- */
   const svg = $("chart");
   if (svg) {
     const MGDL = 18.016, LOW = 3.9, HIGH = 8.4, MAX = 16.8;
-    const DAY_END = 22 * 60 + 30;
-    const STEP = 5;
-    const TOTAL = 72 * 60 / STEP;
-    // Entirely fictional control points.
-    const anchors = [[0, 6.0], [130, 6.8], [164, 8.5], [212, 5.9], [335, 6.6], [410, 8.2], [492, 5.8], [576, 6.7], [621, 6.2], [671, 5.3], [694, 5.8], [712, 8.5],
-      [736, 6.4], [750, 5.37], [756, 5.74], [761, 5.21], [767, 5.65], [774, 5.48],
-      [781, 6.1], [786, 7.05], [791, 7.7], [796, 7.54], [802, 6.9], [807, 7.22],
-      [813, 6.33], [818, 5.82], [822, 6.15], [825, 6.05], [829, 5.52], [833, 4.65], [836, 3.75], [839, 3.71], [843, 4.3], [847, 5.95], [850, 7.45], [853, 8.72], [856, 8.79], [859, 8.03], [861, 8.17], [864, 7.02]];
-    const data = Array.from({ length: TOTAL + 1 }, (_, idx) => {
-      const cursor = anchors.findIndex(([i]) => i >= idx);
-      if (cursor === 0) return anchors[0][1];
-      const [[a, v], [b, w]] = anchors.slice(cursor - 1, cursor + 1);
-      const f = (idx - a) / (b - a);
-      return v + (w - v) * f * f * (3 - 2 * f)
-        + Math.sin(idx * 1.22) * Math.sin(Math.PI * f) * .075;
-    });
+    const STEP = 5, STEP_MS = STEP * 60_000;
+    const end = 72 * 60 / STEP;
+    // Like the original homepage, anchor the demo once per visit to local time.
+    const demoNow = Math.floor(Date.now() / STEP_MS) * STEP_MS;
+    const timeAt = (i) => new Date(demoNow + (i - end) * STEP_MS);
+    const meal = (h, at, amp) => {
+      const phase = ((h - at) % 24 + 24) % 24 / .95;
+      return amp * phase * Math.exp(1 - phase);
+    };
+    const readingAt = (i) => {
+      const at = timeAt(i);
+      const h = at.getHours() + at.getMinutes() / 60;
+      const day = Date.UTC(at.getFullYear(), at.getMonth(), at.getDate()) / 86_400_000;
+      const rhythm = .32 * Math.sin(day * .73 + h * Math.PI / 12);
+      return 5.5 + .45 * Math.sin((h - 3) * Math.PI / 12) + rhythm
+        + meal(h, 7.5, 3.1) + meal(h, 13, 2.5) + meal(h, 19.5, 4.4)
+        + .14 * Math.sin(h * 5.3) + .09 * Math.sin(h * 11.7 + 1);
+    };
+    const data = Array.from({ length: end + 1 }, (_, i) => readingAt(i));
     let unit = store.get("unit") === "mgdl" ? "mgdl" : "mmol";
-    // Each preset is a different snapshot of the same fictional history.
-    // Keep the landing view unchanged; switching ranges moves the demo clock.
-    const endByHours = { 1: 858, 3: TOTAL, 6: 853, 12: 824, 24: 845, 72: 802 };
     let hours = 3;
-    let end = endByHours[hours];
     let selected = end;
     let hover = null;
     let range = null;
@@ -62,8 +61,7 @@
       }
       return bezier((lo + hi) / 2, .1, 1);
     };
-    const sampleAt = (i) => i >= 0 ? data[i] :
-      data[0] + .63 * Math.sin(i / 8) + .21 * Math.sin(i / 2.8);
+    const sampleAt = (i) => data[i] ?? readingAt(i);
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const replay = $("demo-replay");
     const playbackLabels = {
@@ -79,8 +77,8 @@
     const fmt = (v) => unit === "mgdl" ? String(Math.round(v * MGDL)) : num.format(v);
     const unitLabel = () => unit === "mgdl" ? "mg/dL" : "mmol/L";
     const timestamp = (i) => {
-      const minutes = (DAY_END - (TOTAL - i) * STEP + 7 * 24 * 60) % (24 * 60);
-      return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
+      const at = timeAt(i);
+      return String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0");
     };
     const node = (name, attrs = {}, label, parent = svg) => {
       const n = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -138,9 +136,10 @@
       svg.replaceChildren();
       const start = end - hours * 60 / STEP;
       const left = 0, right = W * .82, top = 0, bottom = H * .943;
-      // Summarize midnight through the snapshot, not the visible chart window.
-      const snapshotMinute = (DAY_END - (TOTAL - end) * STEP + 7 * 24 * 60) % (24 * 60);
-      const sample = data.slice(Math.max(0, end - snapshotMinute / STEP), end + 1);
+      // Summarize local midnight through now, regardless of chart zoom.
+      const midnight = timeAt(end);
+      midnight.setHours(0, 0, 0, 0);
+      const sample = data.slice(end - Math.floor((demoNow - midnight.getTime()) / STEP_MS));
       const highCount = sample.filter(v => v > HIGH).length;
       const lowCount = sample.filter(v => v < LOW).length;
       const inCount = sample.length - highCount - lowCount;
@@ -161,13 +160,11 @@
         if (v <= 12) node("text", { class: "axis-label", x: W * .035, y: y(v) + 3 }, unit === "mgdl" ? fmt(v) : v);
       }
       const cols = hours > 24 ? 3 : W < 330 ? 4 : 6;
-      const weekday = new Intl.DateTimeFormat(lang, { weekday: "short", timeZone: "UTC" });
-      const dayLabel = (index) => weekday.format(new Date(Date.UTC(2026, 11, 15, 0,
-        DAY_END - (TOTAL - index) * STEP)));
+      const weekday = new Intl.DateTimeFormat(lang, { weekday: "short" });
       for (let i = 0; i <= cols; i++) {
         const index = Math.round(start + (end - start) * i / cols);
         node("line", { class: "axis-line", x1: x(index), x2: x(index), y1: top, y2: bottom });
-        node("text", { class: "axis-label", x: i === 0 ? 8 : x(index), y: H - 5, "text-anchor": i === 0 ? "start" : "middle" }, hours > 24 ? dayLabel(index) : timestamp(index));
+        node("text", { class: "axis-label", x: i === 0 ? 8 : x(index), y: H - 5, "text-anchor": i === 0 ? "start" : "middle" }, hours > 24 ? weekday.format(timeAt(index)) : timestamp(index));
       }
       const bounds = svg.getBoundingClientRect();
       let lead = null;
@@ -359,7 +356,6 @@
         hover = null;
         dragging = false;
         hours = nextHours;
-        end = endByHours[hours];
         selected = end;
         for (const b of hourButtons) b.setAttribute("aria-pressed", String(b === button));
         draw();
@@ -376,7 +372,7 @@
       draw();
       demoTabs?.refreshUnits();
     };
-    const demoTabs = window.mountGlucyDemoTabs?.({ data, fmt, unitLabel, setUnit, step: STEP,
+    const demoTabs = window.mountGlucyDemoTabs?.({ data, fmt, unitLabel, setUnit, step: STEP, demoNow,
       leaveDashboard: () => { if (playing) select(end); } });
     for (const b of units) b.addEventListener("click", () => setUnit(b.dataset.unit));
     displayUnitButtons();

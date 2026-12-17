@@ -1,5 +1,5 @@
 /* Fictional screens for the website's in-page Glucy demo. No device access. */
-window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, step }) => {
+window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, step, demoNow }) => {
   const screen = document.querySelector(".demo-screen");
   const nav = screen.querySelector(".demo-nav");
   const tabs = [...nav.querySelectorAll("[role=tab]")];
@@ -7,7 +7,7 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
   const lang = document.documentElement.lang || "en";
   const nf = new Intl.NumberFormat(lang);
   const decimal = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const date = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" });
+  const date = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" });
   const icons = {
     file: "M6 3h7l5 5v13H6zM13 3v6h5M9 13h6m-6 4h6",
     day: "M4 6h16v14H4zM8 3v6m8-6v6M4 10h16",
@@ -27,8 +27,8 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
   };
   const icon = (name) => `<svg class="material" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
   const header = (name, action = "") => `<header class="dp-head"><h2>${name}</h2>${action}</header>`;
-  const dates = Date.UTC(2026, 11, 17, 22, 30);
-  const minute = 60000, day = 86400000;
+  const dates = demoNow;
+  const minute = 60000;
   const last = data.slice(1);
   // Extend the chart's latest three days with deterministic fictional history.
   const history = Array.from({ length: 90 * 1440 / step }, (_, i) => {
@@ -53,8 +53,8 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
       const bucket = bounds.findIndex((b) => v >= b);
       const band = bucket < 0 ? 4 : bucket;
       groups[band]++;
-      const secondsIntoDay = ((dates - (count - 1 - i) * step * minute) % day + day) % day;
-      const q = quarter[Math.floor(secondsIntoDay / (day / 4))];
+      const at = new Date(dates - (count - 1 - i) * step * minute);
+      const q = quarter[Math.floor(at.getHours() / 6)];
       q[0] += band === 2 ? 1 : 0;
       q[1]++;
     });
