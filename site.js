@@ -33,8 +33,12 @@
         + Math.sin(idx * 1.22) * Math.sin(Math.PI * f) * .075;
     });
     let unit = store.get("unit") === "mgdl" ? "mgdl" : "mmol";
+    // Each preset is a different snapshot of the same fictional history.
+    // Keep the landing view unchanged; switching ranges moves the demo clock.
+    const endByHours = { 1: 858, 3: TOTAL, 6: 853, 12: 824, 24: 845, 72: 802 };
     let hours = 3;
-    let selected = TOTAL;
+    let end = endByHours[hours];
+    let selected = end;
     let hover = null;
     let range = null;
     let dragging = false;
@@ -46,7 +50,7 @@
     let playbackIncludesLead = false;
     let arriving = false;
     // The original homepage draws once, then lets the endpoint settle.
-    const leadDelay = 150, drawDuration = 1600;
+    const leadDelay = 150, drawDuration = 1600, rangeDuration = 1000, replayDuration = 2100;
     const bezier = (t, a, b) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
     const drawEase = (x) => {
       // CSS cubic-bezier(.3, .1, .2, 1): solve x(t), then evaluate y(t).
@@ -92,9 +96,9 @@
         Math.min(90, magnitude < 1 ? 90 * (magnitude - .5) : 45 * magnitude);
     };
     const display = () => {
-      const shown = replaySample ? selected : TOTAL;
+      const shown = replaySample ? selected : end;
       svg.classList.toggle("is-replaying", playing);
-      const playbackMode = playing ? 1 : selected < TOTAL ? 2 : 0;
+      const playbackMode = playing ? 1 : selected < end ? 2 : 0;
       replay.dataset.mode = ["play","pause","now"][playbackMode];
       replay.setAttribute("aria-label", playbackLabels[playbackMode]);
       replay.title = playbackLabels[playbackMode];
@@ -132,10 +136,11 @@
       if (!W || !H) return;
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.replaceChildren();
-      const start = TOTAL - hours * 60 / STEP;
+      const start = end - hours * 60 / STEP;
       const left = 0, right = W * .82, top = 0, bottom = H * .943;
-      // The Today tiles stay on the sample day when the chart range changes.
-      const sample = data.slice(TOTAL - DAY_END / STEP);
+      // Summarize midnight through the snapshot, not the visible chart window.
+      const snapshotMinute = (DAY_END - (TOTAL - end) * STEP + 7 * 24 * 60) % (24 * 60);
+      const sample = data.slice(Math.max(0, end - snapshotMinute / STEP), end + 1);
       const highCount = sample.filter(v => v > HIGH).length;
       const lowCount = sample.filter(v => v < LOW).length;
       const inCount = sample.length - highCount - lowCount;
@@ -148,18 +153,21 @@
       // The app’s glucose-derived estimate, calculated from the fictional day.
       $("demo-a1c").textContent = num.format(3.31 + .02392 * mean * MGDL) + "%";
       $("demo-cv").textContent = num.format(Math.sqrt(sample.reduce((s, v) => s + (v - mean) ** 2, 0) / sample.length) / mean * 100) + "%";
-      const x = (i) => left + (i - start) / (TOTAL - start) * (right - left);
+      const x = (i) => left + (i - start) / (end - start) * (right - left);
       const y = (v) => bottom - v / MAX * (bottom - top);
       node("rect", { class: "target-band", x: left, y: y(HIGH), width: W, height: y(LOW) - y(HIGH) });
       for (const v of [0, 2, 4, 6, 8, 10, 12, 14, 16]) {
         node("line", { class: "axis-line", x1: left, x2: W, y1: y(v), y2: y(v) });
         if (v <= 12) node("text", { class: "axis-label", x: W * .035, y: y(v) + 3 }, unit === "mgdl" ? fmt(v) : v);
       }
-      const cols = W < 330 ? 4 : 6;
+      const cols = hours > 24 ? 3 : W < 330 ? 4 : 6;
+      const weekday = new Intl.DateTimeFormat(lang, { weekday: "short", timeZone: "UTC" });
+      const dayLabel = (index) => weekday.format(new Date(Date.UTC(2026, 11, 15, 0,
+        DAY_END - (TOTAL - index) * STEP)));
       for (let i = 0; i <= cols; i++) {
-        const index = Math.round(start + (TOTAL - start) * i / cols);
+        const index = Math.round(start + (end - start) * i / cols);
         node("line", { class: "axis-line", x1: x(index), x2: x(index), y1: top, y2: bottom });
-        node("text", { class: "axis-label", x: i === 0 ? 8 : x(index), y: H - 5, "text-anchor": i === 0 ? "start" : "middle" }, timestamp(index));
+        node("text", { class: "axis-label", x: i === 0 ? 8 : x(index), y: H - 5, "text-anchor": i === 0 ? "start" : "middle" }, hours > 24 ? dayLabel(index) : timestamp(index));
       }
       const bounds = svg.getBoundingClientRect();
       let lead = null;
@@ -170,22 +178,22 @@
         const startY = y(sampleAt(start));
         const firstStep = Math.max(1, x(start + 1));
         const slope = Math.max(-1, Math.min(1, (y(sampleAt(start + 1)) - startY) / firstStep));
-        // Reuse the published homepage’s fictional day and five-minute sampling.
-        // Leave the left trace under the buttons, then meet the phone plot’s tangent.
+        // Lead into the cut from the preceding fictional samples. Keep the
+        // exterior line below the buttons, then meet the phone plot’s tangent.
         const buttonBottom = Math.max(...cta.map(rect => rect.bottom)) - bounds.top;
         const downloadTop = $("download").getBoundingClientRect().top - bounds.top;
         const baseline = Math.max(startY + 45, buttonBottom + Math.min(115, (downloadTop - buttonBottom) * .63));
         const turn = Math.min(-44, Math.max(edge * .29, Math.max(...cta.map(rect => rect.right)) - bounds.left + 18));
-        const meal = (h, at, amp) => {
-          const phase = ((h - at) % 24 + 24) % 24 / .95;
-          return amp * phase * Math.exp(1 - phase);
-        };
-        const glucose = (h) => 5.5 + .45 * Math.sin((h - 3) / 24 * 2 * Math.PI)
-          + meal(h, 7.5, 3.1) + meal(h, 13, 2.5) + meal(h, 19.5, 4.4)
-          + .14 * Math.sin(h * 5.3) + .09 * Math.sin(h * 11.7 + 1);
+        const leadSamples = Math.min(144, Math.max(36, hours * 60 / STEP));
+        const contextStart = start - leadSamples;
+        const context = Array.from({ length: leadSamples + 1 }, (_, i) => sampleAt(contextStart + i));
+        const contextMean = context.reduce((sum, v) => sum + v, 0) / context.length;
         const leadPath = Array.from({ length: 145 }, (_, i) => {
           const xx = edge + i / 144 * span;
-          const yy = baseline + (7 - glucose(8.5 + i / 12)) * 12;
+          const index = i / 144 * leadSamples;
+          const before = Math.floor(index);
+          const glucose = context[before] + ((context[before + 1] ?? context[before]) - context[before]) * (index - before);
+          const yy = baseline + Math.max(-31, Math.min(31, (contextMean - glucose) * 11));
           const f = Math.max(0, Math.min(1, (xx - turn) / -turn));
           const blend = f * f * (3 - 2 * f);
           return `${i ? "L" : "M"}${xx.toFixed(2)},${(yy + (startY + xx * slope - yy) * blend).toFixed(2)}`;
@@ -193,13 +201,13 @@
         lead = node("path", { class: "trace trace-lead", d: leadPath, pathLength: 1,
           stroke: "var(--demo-line)", "aria-hidden": "true", "pointer-events": "none" });
       }
-      const points = Array.from({ length: TOTAL - start + 1 }, (_, step) => {
+      const points = Array.from({ length: end - start + 1 }, (_, step) => {
         const i = start + step;
         return [x(i), y(sampleAt(i))];
       });
       const path = points.map(([xx, yy], i) => `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`).join("");
-      const endY = y(data[TOTAL]);
-      const forecastEndY = y(data[TOTAL] + velocityAt(TOTAL) * 18 / MGDL);
+      const endY = y(data[end]);
+      const forecastEndY = y(data[end] + velocityAt(end) * 18 / MGDL);
       const forecastMidY = (endY + forecastEndY) / 2;
       node("path", { class: "forecast", d: `M${right},${endY} Q${right + (W-right)*.45},${forecastMidY - 5} ${W},${forecastEndY - 9} V${forecastEndY + 9} Q${right + (W-right)*.45},${forecastMidY + 5} ${right},${endY}Z` });
       const defs = node("defs");
@@ -238,9 +246,9 @@
       range = {
         x: left, right, start,
         indexAtProgress(progress, includeLead) {
-          if (progress === 1) return TOTAL;
+          if (progress === 1) return end;
           const point = trace.getPointAtLength(fractionInside(progress, includeLead) * traceLength);
-          return Math.min(TOTAL - 1, start + Math.floor(point.x / right * (TOTAL - start)));
+          return Math.min(end - 1, start + Math.floor(point.x / right * (end - start)));
         },
         reveal(progress, includeLead) {
           const revealLayer = (layer, fraction) => {
@@ -254,20 +262,20 @@
           const showMarker = !playing;
           cursorInk.style.visibility = showMarker ? "" : "hidden";
           cursorInk.classList.toggle("is-arriving", arriving);
-          guide.style.visibility = showMarker && i !== TOTAL ? "" : "hidden";
-          const cx = x(i), cy = y(data[i]);
+          guide.style.visibility = showMarker && i !== end ? "" : "hidden";
+          const cx = x(i), cy = y(sampleAt(i));
           for (const attr of ["x1", "x2"]) guide.setAttribute(attr, cx);
           cursor.setAttribute("transform", `translate(${cx} ${cy})`);
           const chipX = Math.max(26, Math.min(W - 26, cx));
           tooltip.setAttribute("transform", `translate(${chipX} ${Math.max(top, cy - 54)})`);
           timeChip.setAttribute("transform", `translate(${chipX} ${bottom + 4})`);
-          read.textContent = fmt(data[i]);
+          read.textContent = fmt(sampleAt(i));
           timeText.textContent = timestamp(i);
-          for (const chip of [tooltip, timeChip]) chip.setAttribute("visibility", i === TOTAL || playing ? "hidden" : "visible");
+          for (const chip of [tooltip, timeChip]) chip.setAttribute("visibility", i === end || playing ? "hidden" : "visible");
         }
       };
       scrub.min = start;
-      scrub.max = TOTAL;
+      scrub.max = end;
       display();
     };
     const stopReplay = () => {
@@ -276,9 +284,11 @@
       playbackDistance = null;
       arriving = false;
     };
-    const startReplay = (includeLead = false) => {
+    const startReplay = (mode = "manual") => {
       if (!range) return;
-      if (reduceMotion.matches) { select(TOTAL); return; }
+      const includeLead = mode !== "manual";
+      const duration = mode === "landing" ? drawDuration : mode === "range" ? rangeDuration : replayDuration;
+      if (reduceMotion.matches) { select(end); return; }
       const begin = performance.now();
       playing = true;
       replaySample = false;
@@ -286,15 +296,17 @@
       playbackIncludesLead = includeLead;
       arriving = false;
       hover = null;
-      selected = range.start;
+      selected = mode === "range" ? end : range.start;
       display();
       const advance = (now) => {
         if (!playing) return;
         const elapsed = now - begin;
-        const t = Math.min(1, Math.max(0, (elapsed - (includeLead ? leadDelay : 0)) / drawDuration));
+        const t = Math.min(1, Math.max(0, (elapsed - (mode === "landing" ? leadDelay : 0)) / duration));
         playbackDistance = t === 0 || t === 1 ? t : drawEase(t);
-        selected = range.indexAtProgress(playbackDistance, includeLead);
-        replaySample ||= selected > range.start;
+        if (mode !== "range") {
+          selected = range.indexAtProgress(playbackDistance, includeLead);
+          replaySample ||= selected > range.start;
+        }
         if (t === 1) {
           playing = false;
           arriving = true;
@@ -307,20 +319,20 @@
     };
     replay.addEventListener("click", () => {
       if (playing) { stopReplay(); display(); return; }
-      if (selected < TOTAL) { select(TOTAL); return; }
+      if (selected < end) { select(end); return; }
       startReplay();
     });
     const select = (i) => {
       stopReplay();
       replaySample = false;
       hover = null;
-      selected = Math.max(Number(scrub.min), Math.min(TOTAL, i));
+      selected = Math.max(Number(scrub.min), Math.min(end, i));
       display();
     };
     const indexAt = (e) => {
       if (!range) return;
       const x = e.clientX - svg.getBoundingClientRect().left;
-      return Math.max(range.start, Math.min(TOTAL, Math.round(range.start + (x - range.x) / (range.right - range.x) * (TOTAL - range.start))));
+      return Math.max(range.start, Math.min(end, Math.round(range.start + (x - range.x) / (range.right - range.x) * (end - range.start))));
     };
     svg.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || !e.isPrimary) return;
@@ -340,13 +352,18 @@
     scrub.addEventListener("input", () => select(Number(scrub.value)));
     for (const button of hourButtons) {
       button.addEventListener("click", () => {
+        const nextHours = Number(button.dataset.hours);
+        if (nextHours === hours) return;
         stopReplay();
         replaySample = false;
         hover = null;
-        hours = Number(button.dataset.hours);
-        selected = Math.max(selected, TOTAL - hours * 60 / STEP);
+        dragging = false;
+        hours = nextHours;
+        end = endByHours[hours];
+        selected = end;
         for (const b of hourButtons) b.setAttribute("aria-pressed", String(b === button));
         draw();
+        startReplay("range");
       });
     }
     const displayUnitButtons = () => {
@@ -360,7 +377,7 @@
       demoTabs?.refreshUnits();
     };
     const demoTabs = window.mountGlucyDemoTabs?.({ data, fmt, unitLabel, setUnit, step: STEP,
-      leaveDashboard: () => { if (playing) select(TOTAL); } });
+      leaveDashboard: () => { if (playing) select(end); } });
     for (const b of units) b.addEventListener("click", () => setUnit(b.dataset.unit));
     displayUnitButtons();
     demoTabs?.refreshUnits();
@@ -379,7 +396,7 @@
       const firstView = new IntersectionObserver((entries) => {
         if (!entries.some(entry => entry.isIntersecting)) return;
         firstView.disconnect();
-        if (!reduceMotion.matches && !playing && selected === TOTAL) startReplay(true);
+        if (!reduceMotion.matches && !playing && selected === end) startReplay("landing");
       }, { threshold: .18 });
       firstView.observe(svg);
     }

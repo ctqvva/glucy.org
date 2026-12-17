@@ -274,7 +274,7 @@ footer p { max-width: 60ch; }
   border: 0; border-radius: 2.8cqw; padding: 0; color: #a7b7e0; background: #0e214e; font: 600 3cqw/1 var(--text); white-space: nowrap; }
 .demo-ranges button { cursor: pointer; }
 .demo-ranges button[aria-pressed="true"], .demo-calendar { color: #cedcff; background: #173f99; border-radius: 999px; }
-.demo-ranges button[aria-pressed="true"] { flex: 1.28; }
+.demo-ranges button .range-clock { flex-shrink: 0; }
 .demo-calendar svg, .demo-ranges .range-clock { width: 4.1cqw; height: 4.1cqw; fill: currentColor; }
 .demo-ranges .range-clock { width: 3.3cqw; height: 3.3cqw; display: none; }
 .demo-ranges [aria-pressed="true"] .range-clock { display: block; }
