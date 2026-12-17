@@ -207,3 +207,219 @@ footer p { max-width: 60ch; }
   .chart .draw, .chart .pop { animation: none; stroke-dashoffset: 0; }
   .btn { transition: none; }
 }
+
+/* Keep the live homepage’s headline and left-edge chart. The Android art sits
+   in the marked lower-right area; its internal proportions are 919 × 2047. */
+.hero-showcase { overflow: clip; padding: 32px 0 34px; border-bottom: 1px solid var(--line); }
+.hero-showcase > .wrap { align-items: start; grid-template-columns: minmax(0, 1fr) min(25.6vw, 382px); gap: clamp(36px, 5vw, 82px); }
+.hero-showcase .intro { position: relative; z-index: 1; padding-top: clamp(16px, 2.4vw, 40px); }
+.hero-showcase .lockup { --d: clamp(120px, 16vw, 230px); }
+.hero-showcase .cta { flex-flow: row wrap; gap: 12px; }
+.dashboard { margin: 0; min-width: 0; padding-top: clamp(62px, 7.1vw, 107px); inline-size: 100%; }
+.demo-screen { container-type: inline-size; position: relative; aspect-ratio: 919 / 2047;
+  border-radius: 6% / 2.7%; background: color-mix(in srgb, #070f2e 59%, var(--bg)); color: #c5d3f8;
+  outline: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  --demo-line: #7aa9eb; --demo-high: #e2b452; --demo-low: #ee8290; --demo-text: #a7b7e0;
+  color-scheme: dark; font-family: var(--text); font-variant-numeric: tabular-nums; }
+.demo-caption { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 13px 0 0;
+  color: var(--ink-2); font: 400 .75rem/1.2 var(--text); }
+.dashboard [hidden] { display: none; }
+.demo-reading { position: absolute; z-index: 1; inset: 3.9% 3.15% auto; height: 9.86%;
+  display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); gap: .9cqw; pointer-events: none; }
+.demo-glucose { display: flex; border-radius: 11cqw 3.15cqw 3.15cqw 11cqw; padding: 0 4cqw 0 6.35cqw;
+  background: #79a6e5; color: #042348;
+  transition: border-radius .35s ease, background-color .35s ease; }
+.demo-glucose[data-tone="low"] { background: #ee9fa9; color: #421727; }
+.demo-glucose[data-tone="high"] { background: #edcc82; color: #352903; }
+.demo-sensor { transition: border-radius .35s ease; }
+.demo-number svg { transition: transform .35s ease; }
+.demo-number { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1cqw;
+  font: 500 12.6cqw/1 var(--text); letter-spacing: -.025em; }
+.demo-number b { font-weight: inherit; }
+.demo-row strong svg, .demo-number svg {
+  fill: none; stroke: currentColor; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round;
+}
+.demo-number svg { width: 11.6cqw; flex: none; }
+.demo-sensor { position: relative; isolation: isolate; overflow: hidden; min-width: 0; border-radius: 5.2cqw 6.8cqw 6.8cqw 5.2cqw;
+  display: flex; flex-direction: column; justify-content: center; gap: 1.65cqw; padding: 0 2.7cqw; background: #27447d; font-size: 3.05cqw; }
+.demo-sensor::before { content: ''; position: absolute; z-index: -1; inset: 0 63% 0 0; border-radius: 4.5cqw; background: #376078; }
+.demo-sensor svg { width: 3cqw; height: 3cqw; margin-inline-end: 1.6cqw; vertical-align: -.16em; fill: none; stroke: currentColor; stroke-width: 2; }
+.demo-sensor .demo-signal { color: #8ec687; font-size: 2.55cqw; }
+.demo-serial { color: #acbde2; font-size: 2.6cqw; letter-spacing: .045em; font-weight: 550; }
+.demo-sensor b { font-weight: 600; white-space: nowrap; }
+.demo-plot { position: absolute; inset: 3.3% 0 auto; height: 65.8%; }
+.demo-plot svg { width: 100%; height: 100%; display: block; overflow: visible; cursor: crosshair; touch-action: pan-y; }
+.demo-plot svg[hidden] { display: none; }
+.demo-plot .target-band { fill: #0c2036; }
+.demo-plot .axis-line { stroke: #aac0f01e; stroke-width: .5; }
+.demo-plot .axis-label { fill: var(--demo-text); font: 2.6cqw var(--text); }
+.demo-plot :is(.trace, .trace-range) { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.demo-plot .forecast { fill: #101e41; }
+.demo-plot .forecast-line { fill: none; stroke: #527cb7; stroke-width: 1.5; stroke-dasharray: 4 3; stroke-linecap: round; }
+.demo-plot .trace-lead { opacity: .5; }
+.demo-plot .cursor-guide { stroke: #c7d6f574; stroke-width: .8; }
+.demo-plot .cursor-outer { fill: #d3ddf2; }
+.demo-plot .cursor-face { fill: #7aa9eb; }
+.demo-plot .cursor-ring { fill: none; stroke: #5d82ba; stroke-width: .68; }
+.demo-plot .cursor-center { fill: #070f2e; }
+.demo-plot .cursor-tooltip rect { fill: #264b8a; }
+.demo-plot .cursor-tooltip text { fill: #e3ecff; font: 600 3.1cqw var(--text); }
+.demo-controls { position: absolute; inset: 69.55% 5.5% auto; height: 4.79%; }
+.demo-controls input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.demo-controls input:focus-visible + .demo-actions { outline: 2px solid #9dbcf6; outline-offset: 3px; border-radius: 5cqw; }
+.demo-actions { height: 100%; display: flex; align-items: center; gap: .75cqw; }
+.demo-ranges { display: flex; flex: 1; min-width: 0; align-items: stretch; height: 100%; padding: 1.75cqw; gap: .35cqw;
+  border-radius: 4cqw; background: #0b1a45; }
+.demo-ranges button, .demo-calendar { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; gap: .9cqw;
+  border: 0; border-radius: 2.8cqw; padding: 0; color: #a7b7e0; background: #0e214e; font: 600 3cqw/1 var(--text); white-space: nowrap; }
+.demo-ranges button { cursor: pointer; }
+.demo-ranges button[aria-pressed="true"], .demo-calendar { color: #cedcff; background: #173f99; border-radius: 999px; }
+.demo-ranges button .range-clock { flex-shrink: 0; }
+.demo-calendar svg, .demo-ranges .range-clock { width: 4.1cqw; height: 4.1cqw; fill: currentColor; }
+.demo-ranges .range-clock { width: 3.3cqw; height: 3.3cqw; display: none; }
+.demo-ranges [aria-pressed="true"] .range-clock { display: block; }
+.demo-stats { position: absolute; inset: 75.58% 3.15% auto; height: 5.22%; margin: 0;
+  display: grid; grid-template-columns: .83fr repeat(4, minmax(0,1fr)); gap: 1.7cqw; }
+.demo-stats > div { position: relative; min-width: 0; display: flex; justify-content: center; flex-direction: column;
+  border-radius: 2.7cqw; background: #142a4d; padding: 0 1.7cqw; }
+.demo-stats .demo-today { background: #0d2151; }
+.demo-stats dt { color: var(--demo-text); font: 550 2.55cqw/1.05 var(--text); }
+.demo-stats .demo-today dt { color: #8ab3ff; font-size: 2.5cqw; }
+.demo-stats dd { color: #82b682; font: 650 3.6cqw/1 var(--text); margin: .65cqw 0 0; white-space: nowrap; }
+.demo-tir-bar { position: absolute; inset: 16% 10% 16% auto; width: .85cqw; border-radius: 999px; overflow: hidden; display: flex; flex-direction: column; }
+.demo-tir-bar i { flex-basis: 0; }
+.demo-tir-bar i:nth-child(1) { background: var(--demo-high); }
+.demo-tir-bar i:nth-child(2) { background: #71ac7d; }
+.demo-tir-bar i:nth-child(3) { background: var(--demo-low); }
+.demo-today-switch { width: 3.4cqw; height: 3.4cqw; fill: currentColor; vertical-align: middle; }
+.demo-history { position: absolute; inset: 82% 3.15% auto; height: 9.25%; border-radius: 3.6cqw 3.6cqw 0 0; background: #09163d; }
+.demo-row { display: flex; align-items: center; justify-content: space-between; height: 50%; padding: 0 3.35cqw; color: #c3d2f6;
+  font: 500 3.35cqw/1 var(--text); }
+.demo-row:first-child { background: #0e285f; border-radius: 3.6cqw 3.6cqw 1.8cqw 1.8cqw; }
+.demo-row + .demo-row { color: #9bacd4; }
+.demo-row span, .demo-row strong { display: flex; align-items: center; gap: 3.8cqw; }
+.demo-row strong { font-weight: 500; }
+.demo-row b { display: grid; place-items: center; width: 5.35cqw; height: 5.35cqw; border-radius: 50%; background: #769ae012; font-weight: 400; }
+.demo-row strong svg { width: 4.9cqw; color: #afc1ec; }
+.demo-nav { position: absolute; inset: 91.25% 0 0; display: flex; justify-content: space-around; padding: 1.35cqw 0 0;
+  background: #0b1940; color: #aabbdf; border-radius: 0 0 6cqw 6cqw; font: 550 2.65cqw/1.1 var(--text); text-align: center; }
+.demo-nav span { flex: 1; min-width: 0; }
+.demo-nav svg { display: block; margin: 0 auto 1.3cqw; width: 12.5cqw; height: 7.2cqw; padding: 1.45cqw 4cqw;
+  border-radius: 999px; fill: currentColor; }
+.demo-nav .active { color: #9cbbff; }
+.demo-nav .active svg { color: #d2e0ff; background: #183f98; }
+.demo-gesture { position: absolute; left: 38%; right: 38%; bottom: .98%; height: .39%; background: #e9f0ff; border-radius: 99px; opacity: .85; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 1080px) {
+  .hero-showcase .lockup { --d: clamp(95px, 14vw, 172px); }
+}
+@media (max-width: 800px) {
+  .hero-showcase > .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .hero-showcase .intro { padding-top: 0; }
+  .hero-showcase .lockup { --d: clamp(80px, 19vw, 125px); }
+  .dashboard { width: min(100%, 340px); padding-top: 0; justify-self: center; }
+}
+
+#download { padding-block-start: clamp(32px, 4vw, 57px); }
+.demo-replay { z-index: 1; display: grid; place-items: center; flex: 0 0 9cqw;
+  height: 67%; padding: 0; border: 0; border-radius: 999px;
+  color: #d3e1ff; background: #173c85; cursor: pointer; }
+.demo-replay:hover { background: #214f9e; }
+.demo-replay:focus-visible { outline: 2px solid #c1d6ff; outline-offset: 3px; }
+.demo-replay svg { width: 58%; fill: currentColor; }
+.demo-replay [data-icon] { display: none; }
+.demo-replay[data-mode="play"] [data-icon="play"],
+.demo-replay[data-mode="pause"] [data-icon="pause"],
+.demo-replay[data-mode="now"] [data-icon="now"] { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .demo-glucose, .demo-sensor, .demo-number svg { transition: none; }
+}
+
+.demo-plot .is-replaying :is(.forecast, .forecast-line) { visibility: hidden; }
+
+/* Use a light Android palette, not a dimmed dark panel. Range colors
+   keep separate blue, amber and red hues on the pale chart surface. */
+@media (prefers-color-scheme: light) {
+  .demo-screen {
+    color-scheme: light;
+    color: #23375c;
+    background: #e8eefb;
+    outline-color: #b6c5e0;
+    --demo-line: #3965c1;
+    --demo-high: #946100;
+    --demo-low: #b73558;
+    --demo-text: #475b81;
+  }
+  .demo-glucose { background: #a9c8fc; color: #112e60; }
+  .demo-glucose[data-tone="low"] { background: #ffcfd9; color: #691e38; }
+  .demo-glucose[data-tone="high"] { background: #f9dfa1; color: #543c04; }
+  .demo-sensor { background: #d3e2fb; }
+  .demo-sensor::before { background: #c4e0dd; }
+  .demo-sensor .demo-signal { color: #286744; }
+  .demo-serial { color: #3e567d; }
+  .demo-plot .target-band { fill: #deeceb; }
+  .demo-plot .axis-line { stroke: #9dadc8; opacity: .46; }
+  .demo-plot .forecast { fill: #cbd9f3; }
+  .demo-plot .forecast-line { stroke: #5273ad; }
+  .demo-plot .cursor-guide { stroke: #6580ad; }
+  .demo-plot .cursor-outer { fill: #4467a7; }
+  .demo-plot .cursor-face { fill: #e4edff; }
+  .demo-plot .cursor-ring { stroke: #8199c4; }
+  .demo-plot .cursor-center { fill: #254477; }
+  .demo-plot .cursor-tooltip rect { fill: #d5e3fc; }
+  .demo-plot .cursor-tooltip text { fill: #203d72; }
+  .demo-ranges, .demo-nav { background: #dbe5f9; color: #40577f; }
+  .demo-ranges button { background: #e3ebfa; color: #3d537c; }
+  .demo-ranges button[aria-pressed="true"], .demo-calendar, .demo-replay, .demo-nav .active svg {
+    background: #adc8fa; color: #193b78;
+  }
+  .demo-replay:hover { background: #95b8ef; }
+  .demo-replay:focus-visible { outline-color: #315eb9; }
+  .demo-stats > div { background: #dbe8f5; }
+  .demo-stats .demo-today { background: #d4e2fb; }
+  .demo-stats .demo-today dt, .demo-nav .active { color: #254f9b; }
+  .demo-stats dd { color: #296748; }
+  .demo-history { background: #e2ebfb; }
+  .demo-row, .demo-row + .demo-row { color: #37517e; }
+  .demo-row:first-child { background: #cfddf8; }
+  .demo-row strong svg { color: #486291; }
+  .demo-gesture { background: #607399; }
+}
+
+/* One desktop composition: give the phone its own height budget and start
+   the stable download block alongside its lower edge, not below the phone. */
+@media (min-width: 1000px) {
+  main {
+    --phone-width: clamp(208px, calc((100svh - 166px) * .44895), min(25.2vw, 356px));
+    --phone-top: clamp(7px, calc((100svh - 740px) * .065), 31px);
+    --phone-overhang: clamp(164px, 22svh, 196px);
+  }
+  .hero-showcase { padding-block: clamp(16px, 2.8svh, 31px) 21px; border-bottom: 0; overflow-x: clip; overflow-y: visible; }
+  .hero-showcase > .wrap { grid-template-columns: minmax(0, 1fr) var(--phone-width); }
+  .hero-showcase .intro { padding-top: clamp(6px, 1.4svh, 19px); gap: clamp(16px, 2.6svh, 30px); }
+  .hero-showcase .lockup { --d: clamp(104px, min(15vw, 20svh), 204px); }
+  .hero-showcase .dashboard { position: relative; z-index: 1; padding-top: var(--phone-top); margin-bottom: calc(-1 * var(--phone-overhang)); }
+  #download { position: relative; padding-block-start: 24px; }
+  #download::before { content: ""; position: absolute; inset: 0 calc(var(--phone-width) + 32px) auto 0; border-top: 1px solid var(--line); }
+  #download .dl-main { max-width: calc(100% - var(--phone-width) - 32px); min-block-size: calc(var(--phone-overhang) - 14px); }
+}
+
+/* Pop only after the stroke arrives; scale all cursor layers at the final point. */
+@media (prefers-reduced-motion: no-preference) {
+  .demo-plot .cursor-ink.is-arriving {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) backwards;
+  }
+}
+
+/* The homepage catalog is also the source of the demo picker’s model list. */
+.sensors [data-sensor-family] {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 12px; align-content: center;
+}
+.sensors [data-sensor-family] img {
+  grid-row: span 2; align-self: center; display: block; border-radius: 12px;
+}
+.sensors [data-sensor-family] dt { align-self: end; }
+.sensors [data-sensor-family] dd { align-self: start; }

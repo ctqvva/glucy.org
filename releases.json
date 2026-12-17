@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T13:27:47+00:00",
+  "generated": "2026-12-16T21:39:20+00:00",
   "channels": {
     "stable": {
       "tag": "1.3.3-Alpha",
@@ -38,38 +38,38 @@
       ]
     },
     "nightly": {
-      "tag": "nightly-2026-12-05-fb40682a2cf4",
-      "name": "Nightly 2026-12-05",
-      "published": "2026-12-05T10:12:16Z",
-      "notes": "https://github.com/ctqvva/JugglucoNG/releases/tag/nightly-2026-12-05-fb40682a2cf4",
+      "tag": "nightly-2026-12-15-9634eb13fb30",
+      "name": "Nightly 2026-12-15",
+      "published": "2026-12-15T20:13:33Z",
+      "notes": "https://github.com/ctqvva/JugglucoNG/releases/tag/nightly-2026-12-15-9634eb13fb30",
       "files": [
         {
           "kind": "dub",
-          "name": "JugglucoNG-nightly-2026-12-05-fb40682a2cf4-phone-dub.apk",
-          "size": 33743234,
-          "url": "https://github.com/ctqvva/JugglucoNG/releases/download/nightly-2026-12-05-fb40682a2cf4/JugglucoNG-nightly-2026-12-05-fb40682a2cf4-phone-dub.apk",
-          "sha256": "6ed074afa4ebf325bf60d5e26cb78271ba2cf3bd89c84a44de173f312b8f9119"
-        },
-        {
-          "kind": "wear-dub",
-          "name": "JugglucoNG-nightly-2026-12-05-fb40682a2cf4-wear-dub.apk",
-          "size": 17403363,
-          "url": "https://github.com/ctqvva/JugglucoNG/releases/download/nightly-2026-12-05-fb40682a2cf4/JugglucoNG-nightly-2026-12-05-fb40682a2cf4-wear-dub.apk",
-          "sha256": "c114a8b3c1858d7a0835f88c3d457bb96cb763fa71bfb6ee574be2ba55b452ac"
-        },
-        {
-          "kind": "wear",
-          "name": "JugglucoNG-nightly-2026-12-05-fb40682a2cf4-wear.apk",
-          "size": 17487336,
-          "url": "https://github.com/ctqvva/JugglucoNG/releases/download/nightly-2026-12-05-fb40682a2cf4/JugglucoNG-nightly-2026-12-05-fb40682a2cf4-wear.apk",
-          "sha256": "373381416bace432035aff79fea98538844db510c07dbee151ce03b8cc76f083"
+          "name": "JugglucoNG-nightly-2026-12-15-9634eb13fb30-phone-dub.apk",
+          "size": 34160320,
+          "url": "https://github.com/ctqvva/JugglucoNG/releases/download/nightly-2026-12-15-9634eb13fb30/JugglucoNG-nightly-2026-12-15-9634eb13fb30-phone-dub.apk",
+          "sha256": "86f98255e5295c1860db2796bca1f9dcdafcad5c2188a5cb2a1e016541f1f879"
         },
         {
           "kind": "phone",
-          "name": "JugglucoNG-nightly-2026-12-05-fb40682a2cf4-phone.apk",
-          "size": 33798250,
-          "url": "https://github.com/ctqvva/JugglucoNG/releases/download/nightly-2026-12-05-fb40682a2cf4/JugglucoNG-nightly-2026-12-05-fb40682a2cf4-phone.apk",
-          "sha256": "747f75d9f451c3f18bb74cfb6c110d15add34a19c883c8913aeee56018c37253"
+          "name": "JugglucoNG-nightly-2026-12-15-9634eb13fb30-phone.apk",
+          "size": 34215440,
+          "url": "https://github.com/ctqvva/JugglucoNG/releases/download/nightly-2026-12-15-9634eb13fb30/JugglucoNG-nightly-2026-12-15-9634eb13fb30-phone.apk",
+          "sha256": "26af2f5ffd821c7e3ae725e5227f013fe31649c26ee0b0b1c4e6b688fe62d214"
+        },
+        {
+          "kind": "wear-dub",
+          "name": "JugglucoNG-nightly-2026-12-15-9634eb13fb30-wear-dub.apk",
+          "size": 17506547,
+          "url": "https://github.com/ctqvva/JugglucoNG/releases/download/nightly-2026-12-15-9634eb13fb30/JugglucoNG-nightly-2026-12-15-9634eb13fb30-wear-dub.apk",
+          "sha256": "80bc968ff9df53b0a295a8e75f6941f18a673e25353601780ca37cfd8272be97"
+        },
+        {
+          "kind": "wear",
+          "name": "JugglucoNG-nightly-2026-12-15-9634eb13fb30-wear.apk",
+          "size": 17590564,
+          "url": "https://github.com/ctqvva/JugglucoNG/releases/download/nightly-2026-12-15-9634eb13fb30/JugglucoNG-nightly-2026-12-15-9634eb13fb30-wear.apk",
+          "sha256": "d6fe762abeb161dd02335f9176689ac00539598891b356db8f49e94b1ce818dc"
         }
       ]
     }
