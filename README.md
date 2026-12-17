@@ -10,3 +10,11 @@ release lists all four expected APKs: phone, Wear OS, and the two Dub variants.
 The release workflow still needs to publish the APKs under the `Glucy-` prefix
 for that cutover. The older URLs and checksums remain intact until then, and a
 newer stable release in the feed takes precedence.
+
+## Sensor illustrations
+
+The SVGs in `assets/sensors` are transparent vector exports of the Android
+app’s `SensorArt.kt` drawing functions (source revision `f484b282b`), rendered
+with a fixed neutral palette for the website. They do not contain screenshots
+as inputs. The vector converter embeds a few paint effects where SVG cannot
+represent the PDF shading directly.
