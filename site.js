@@ -494,9 +494,35 @@
       ? Promise.resolve().then(() => JSON.parse(snapshot.textContent))
       : fetch(new URL("releases.json", base), { cache: "no-cache" })
           .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    releaseData
-      .then(({ channels }) => {
-        const s = channels.stable, n = channels.nightly;
+    // Keep the published downloads until GitHub lists all four renamed APKs.
+    // The website can go live before either the repository rename or the release.
+    const renamedRelease = async () => {
+      const tag = "1.3.4-Alpha";
+      const repo = "ctqvva/Glucy";
+      const root = `https://github.com/${repo}/releases`;
+      const response = await fetch(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, {
+        signal: AbortSignal.timeout(2500),
+      });
+      if (!response.ok) return null;
+      const release = await response.json();
+      if (release.draft || release.tag_name !== tag || !release.published_at || !Array.isArray(release.assets)) return null;
+      const files = KINDS.map(([kind]) => {
+        const name = `Glucy-${tag}${kind === "phone" ? "" : "-" + kind}.apk`;
+        const url = `${root}/download/${tag}/${name}`;
+        const file = release.assets.find(asset => asset.name === name && asset.state === "uploaded" &&
+          asset.size > 0 && asset.browser_download_url === url);
+        if (!file) return null;
+        return { kind, name, url, size: file.size, sha256: /^sha256:[a-f0-9]{64}$/.test(file.digest) ? file.digest.slice(7) : null };
+      });
+      if (files.some(file => !file)) return null;
+      return { tag, name: tag, published: release.published_at, notes: `${root}/tag/${tag}`, files };
+    };
+    const futureRelease = snapshot ? Promise.resolve(null) : renamedRelease().catch(() => null);
+    releaseData.catch(() => ({ channels: {} }))
+      .then(async ({ channels }) => {
+        const current = channels.stable, n = channels.nightly;
+        const next = await futureRelease;
+        const s = next && (!current || new Date(current.published) <= new Date(next.published)) ? next : current;
         if (s) {
           const phone = s.files.find((x) => x.kind === "phone");
           $("dl-ver").textContent = "Glucy " + s.name;

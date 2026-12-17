@@ -412,3 +412,14 @@ footer p { max-width: 60ch; }
     animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) backwards;
   }
 }
+
+/* The homepage catalog is also the source of the demo picker’s model list. */
+.sensors [data-sensor-family] {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 12px; align-content: center;
+}
+.sensors [data-sensor-family] img {
+  grid-row: span 2; align-self: center; display: block; border-radius: 12px;
+}
+.sensors [data-sensor-family] dt { align-self: end; }
+.sensors [data-sensor-family] dd { align-self: start; }

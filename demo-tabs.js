@@ -9,6 +9,8 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
   const decimal = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const date = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" });
   const icons = {
+    add: "M12 5v14M5 12h14",
+    close: "m6 6 12 12M18 6 6 18",
     file: "M6 3h7l5 5v13H6zM13 3v6h5M9 13h6m-6 4h6",
     day: "M4 6h16v14H4zM8 3v6m8-6v6M4 10h16",
     history: "M3 11a9 9 0 1 1 2.6 7.3M3 4v7h7m2-4v5l3 2",
@@ -82,12 +84,53 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
       <div class="dp-metrics">${metrics.map(([k,v,sub,note])=>`<article><strong>${v}</strong><h3>${k}</h3><em>${sub}</em><small>${note}</small></article>`).join("")}</div>`;
     if (focus) p.querySelector(`[data-stat-range="${statsRange}"]`).focus({preventScroll:true});
   };
+  const sensorStrings = {
+    en: ["Add sensor", "Select sensor type", "Close"],
+    de: ["Sensor hinzufügen", "Sensortyp auswählen", "Schließen"],
+    fr: ["Ajouter un capteur", "Choisir un type de capteur", "Fermer"],
+    ru: ["Добавить датчик", "Выберите тип датчика", "Закрыть"],
+  };
+  const [addSensor, selectSensor, closeSensors] = sensorStrings[lang] || sensorStrings.en;
+  const sensorPicker = () => {
+    const sheet = document.createElement("section");
+    sheet.className = "dp-sensor-picker";
+    sheet.hidden = true;
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-labelledby", "dp-sensor-picker-title");
+    sheet.innerHTML = `<div class="dp-picker-sheet"><header><h2 id="dp-sensor-picker-title">${selectSensor}</h2><button class="dp-head-action" type="button" data-sensor="close-picker" aria-label="${closeSensors}">${icon("close")}</button></header><ul tabindex="0" aria-label="${selectSensor}"></ul></div>`;
+    const list = sheet.querySelector("ul");
+    for (const entry of document.querySelectorAll(".sensors [data-sensor-family]")) {
+      const row = list.appendChild(document.createElement("li"));
+      const art = entry.querySelector("img").cloneNode();
+      art.loading = "eager";
+      row.append(art);
+      const text = row.appendChild(document.createElement("div"));
+      text.appendChild(document.createElement("b")).textContent = entry.querySelector("dt").textContent;
+      text.appendChild(document.createElement("small")).textContent = entry.querySelector("dd").textContent;
+    }
+    return sheet;
+  };
+  const toggleSensorPicker = (open, restoreFocus = true) => {
+    const p = panel("sensors"), sheet = p.querySelector(".dp-sensor-picker");
+    if (!sheet || sheet.hidden === !open) return;
+    sheet.hidden = !open;
+    p.querySelector(".dp-sensor-body").inert = open;
+    const fab = p.querySelector(".dp-sensor-fab");
+    fab.inert = open;
+    fab.setAttribute("aria-expanded", String(open));
+    nav.inert = open;
+    if (open) sheet.querySelector("button").focus({preventScroll:true});
+    else if (restoreFocus) fab.focus({preventScroll:true});
+  };
   let sensorPaused = false, sensorConnected = true, sensorHistory = false;
   const renderSensors = () => {
     const p = panel("sensors");
     const expanded = [...p.querySelectorAll("details")].map(x=>x.open);
+    const scroll = p.querySelector(".dp-sensor-body")?.scrollTop || 0;
+    const pickerOpen = p.querySelector(".dp-sensor-picker")?.hidden === false;
     const status = !sensorConnected ? "Disconnected" : sensorPaused ? "Paused" : "Connected";
-    p.innerHTML = header(sensorHistory?"Sensor history":"Sensors",`<button class="dp-head-action" type="button" data-sensor="history" aria-label="${sensorHistory?"Back to sensors":"Sensor history"}">${icon("history")}</button>`) +
+    p.innerHTML = `<div class="dp-sensor-body">` + header(sensorHistory?"Sensor history":"Sensors",`<button class="dp-head-action" type="button" data-sensor="history" aria-label="${sensorHistory?"Back to sensors":"Sensor history"}">${icon("history")}</button>`) +
       (sensorHistory ? `<article class="dp-card"><b>DEMO00B</b><p>Previous simulated sensor</p><p>8 Nov – 6 Dec · Ended</p></article>` :
       `<article class="dp-card">
         <div class="dp-sensor-top"><span class="dp-sensor-badge">DEMO<br>CGM</span><b class="dp-sensor-serial">DEMO01A</b><button type="button" data-sensor="pause" aria-label="${sensorPaused?"Resume":"Pause"} demo sensor" ${sensorConnected?"":"disabled"}>${sensorPaused?"▶":"Ⅱ"}</button></div>
@@ -97,7 +140,11 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
         <div class="dp-details"><details ${expanded[0]?"open":""}><summary>${icon("info")} Demo sensor details <small>Battery 100%</small></summary><dl><dt>Source</dt><dd>Simulated CGM</dd><dt>Interval</dt><dd>5 min</dd><dt>Calibration</dt><dd>Not needed for demo</dd><dt>Battery</dt><dd>100%</dd></dl></details>
         <details ${expanded[1]?"open":""}><summary>${icon("list")} Connection log</summary><p>22:30 · Simulated reading received<br>22:25 · Simulated reading received</p></details></div>
         <div class="dp-sensor-actions"><button type="button" data-sensor="details" aria-label="Bluetooth details">${icon("bluetooth")}</button><button type="button" data-sensor="connect">${sensorConnected?"Disconnect":"Reconnect"}</button></div>
-      </article>`);
+      </article>`) + "</div>" +
+      (sensorHistory ? "" : `<button class="dp-sensor-fab" type="button" data-sensor="add" aria-label="${addSensor}" title="${addSensor}" aria-haspopup="dialog" aria-expanded="false">${icon("add")}</button>`);
+    p.querySelector(".dp-sensor-body").scrollTop = scroll;
+    if (!sensorHistory) p.append(sensorPicker());
+    if (pickerOpen) toggleSensorPicker(true);
   };
   const enable = {alerts:true, calibration:true, journal:true};
   const group = (rows) => '<div class="dp-settings-group">'+rows.join("")+'</div>';
@@ -170,10 +217,21 @@ window.mountGlucyDemoTabs = ({ data, fmt, unitLabel, setUnit, leaveDashboard, st
       statsRange = Number(btn.dataset.statRange); renderStats();
     }
   });
+  panel("sensors").addEventListener("keydown", (e) => {
+    const sheet = e.target.closest(".dp-sensor-picker");
+    if (!sheet) return;
+    if (e.key === "Escape") { e.preventDefault(); toggleSensorPicker(false); }
+    if (e.key === "Tab") {
+      e.preventDefault();
+      (e.target.matches("button") ? sheet.querySelector("ul") : sheet.querySelector("button")).focus({preventScroll:true});
+    }
+  });
   panel("sensors").addEventListener("click", (e) => {
+    if (e.target.matches(".dp-sensor-picker")) { toggleSensorPicker(false); return; }
     const btn = e.target.closest("[data-sensor]");
     if (!btn) return;
     const what = btn.dataset.sensor;
+    if (what === "add" || what === "close-picker") { toggleSensorPicker(what === "add"); return; }
     if (what === "details") {
       const details=panel("sensors").querySelector("details");
       details.open=!details.open;
