@@ -208,59 +208,45 @@
         node("text", { class: "axis-label", x: i === 0 ? 8 : x(index), y: H - 5, "text-anchor": i === 0 ? "start" : "middle" }, hours > 24 ? weekday.format(timeAt(index)) : timestamp(index));
       }
       const bounds = svg.getBoundingClientRect();
+      const pathFrom = (points) => points.map(([xx, yy], i) =>
+        `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`).join("");
       let lead = null;
       if (matchMedia("(min-width: 801px)").matches) {
-        const cta = [...document.querySelectorAll(".hero-showcase .cta a")].map(link => link.getBoundingClientRect());
+        const obstacles = [...document.querySelectorAll(".hero-showcase .intro > p, .hero-showcase .cta a")]
+          .map(el => el.getBoundingClientRect());
         const edge = -bounds.left - 2;
-        const span = -edge;
-        const startY = y(sampleAt(start));
-        const firstStep = Math.max(1, x(start + 1));
-        const slope = Math.max(-1, Math.min(1, (y(sampleAt(start + 1)) - startY) / firstStep));
-        // Continue the chart's time scale, not a second trace stretched to fit.
-        // On wide windows the lead-in is an overview: average away detail that
-        // can't be resolved at page scale, while retaining the actual timeline.
-        const buttonBottom = Math.max(...cta.map(rect => rect.bottom)) - bounds.top;
-        const downloadTop = $("download").getBoundingClientRect().top - bounds.top;
-        const baseline = Math.max(startY + 28, buttonBottom + Math.min(56, (downloadTop - buttonBottom) * .37));
-        const clearX = Math.max(...cta.map(rect => rect.right)) - bounds.left + 18;
-        const turn = Math.min(-44, Math.max(edge * .72, clearX - span * .33));
-        const samplesPerPixel = (end - start) / right;
-        const smooth = (f) => f * f * (3 - 2 * f);
-        const clamp = (f) => Math.max(0, Math.min(1, f));
-        const interpolate = (i) => {
-          const left = Math.floor(i);
-          const a = sampleAt(left);
-          return a + (sampleAt(left + 1) - a) * (i - left);
+        const nearest = Math.min(...obstacles.map(rect => bounds.left - rect.right));
+        const fadeWidth = Math.max(100, nearest + 52);
+        const offsetWeight = (xx) => {
+          const t = Math.max(0, Math.min(1, -xx / fadeWidth));
+          return t * t * (3 - 2 * t);
         };
-        const average = (i, radius) => {
-          let sum = 0, count = 0;
-          for (let k = -4; k <= 4; k++) {
-            const w = 5 - Math.abs(k);
-            sum += interpolate(i + k * radius / 4) * w;
-            count += w;
+        // Same pixels per sample and per mmol/L on either side of the phone.
+        // Add only a slowly varying vertical layout offset to clear the copy;
+        // never average, squash, clamp or replace the underlying waveform.
+        const first = start + edge / x(start + 1);
+        const points = [];
+        for (let i = Math.floor(first); i < start; i++) {
+          const a = sampleAt(i), b = sampleAt(i + 1);
+          const subdivisions = Math.max(1, Math.ceil(x(start + 1) / 6));
+          for (let step = 0; step < subdivisions; step++) {
+            const f = step / subdivisions;
+            if (i + f < first) continue;
+            points.push([x(i + f), y(a + (b - a) * f)]);
           }
-          return sum / count;
-        };
-        const leadPath = Array.from({ length: 193 }, (_, i) => {
-          const xx = edge + i / 192 * span;
-          const index = start + xx * samplesPerPixel;
-          const lift = smooth(clamp((xx - turn) / -turn));
-          const radius = Math.max(2, samplesPerPixel * 34) * smooth(clamp(-xx / 67));
-          const signal = y(average(index, radius)) - startY;
-          const height = .57 + .43 * lift;
-          const clearance = 1 - smooth(clamp((xx - clearX) / 85));
-          // Give the layout a buffer under the copy instead of clamping the
-          // readings to a horizontal shelf.
-          const lifted = startY + (baseline - startY) * (1 - lift);
-          const overlap = buttonBottom + 38 - lifted;
-          const keepClear = overlap <= -14 ? 0 : overlap >= 14 ? overlap : (overlap + 14) ** 2 / 56;
-          const terrain = signal * height;
-          const safe = lifted + keepClear * clearance
-            + terrain * (1 - clearance) + 20 * Math.tanh(terrain / 20) * clearance;
-          const join = smooth(clamp(1 + xx / 12));
-          const yy = safe + (startY + xx * slope - safe) * join;
-          return `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`;
-        }).join("");
+        }
+        points.push([0, y(sampleAt(start))]);
+        let offset = 0;
+        for (const [xx, yy] of points) {
+          const weight = offsetWeight(xx);
+          if (!weight) continue;
+          for (const rect of obstacles) {
+            const px = bounds.left + xx;
+            if (px < rect.left - 6 || px > rect.right + 6) continue;
+            offset = Math.max(offset, (rect.bottom + 16 - bounds.top - yy) / weight);
+          }
+        }
+        const leadPath = pathFrom(points.map(([xx, yy]) => [xx, yy + offset * offsetWeight(xx)]));
         lead = node("path", { class: "trace trace-lead", d: leadPath, pathLength: 1,
           stroke: "var(--demo-line)", "aria-hidden": "true", "pointer-events": "none" });
       }
@@ -268,7 +254,7 @@
         const i = start + step;
         return [x(i), y(sampleAt(i))];
       });
-      const path = points.map(([xx, yy], i) => `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`).join("");
+      const path = pathFrom(points);
       const endY = y(data[end]);
       const forecastEndY = y(data[end] + velocityAt(end) * 18 / MGDL);
       const forecastMidY = (endY + forecastEndY) / 2;
