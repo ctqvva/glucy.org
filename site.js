@@ -21,18 +21,39 @@
     // Like the original homepage, anchor the demo once per visit to local time.
     const demoNow = Math.floor(Date.now() / STEP_MS) * STEP_MS;
     const timeAt = (i) => new Date(demoNow + (i - end) * STEP_MS);
-    const meal = (h, at, amp) => {
-      const phase = ((h - at) % 24 + 24) % 24 / .95;
-      return amp * phase * Math.exp(1 - phase);
+    // One seed per visit. Randomize the fictional day, never individual renders.
+    const seed = Math.floor(Math.random() * 0x100000000);
+    const variation = (day, slot) => {
+      let n = seed ^ Math.imul(day, 0x9e3779b1) ^ Math.imul(slot, 0x85ebca6b);
+      n = Math.imul(n ^ (n >>> 16), 0x7feb352d);
+      n = Math.imul(n ^ (n >>> 15), 0x846ca68b);
+      return (n ^ (n >>> 16)) >>> 0;
+    };
+    const signed = (day, slot) => variation(day, slot) / 0x80000000 - 1;
+    const meal = (h, at, amp, width) => {
+      const phase = (h - at) / width;
+      if (phase <= 0) return 0;
+      // Rounded onset and shoulders, without per-sample sawtooth.
+      return amp * phase ** 1.65 * Math.exp(1.65 * (1 - phase));
     };
     const readingAt = (i) => {
       const at = timeAt(i);
       const h = at.getHours() + at.getMinutes() / 60;
       const day = Date.UTC(at.getFullYear(), at.getMonth(), at.getDate()) / 86_400_000;
-      const rhythm = .32 * Math.sin(day * .73 + h * Math.PI / 12);
-      return 5.5 + .45 * Math.sin((h - 3) * Math.PI / 12) + rhythm
-        + meal(h, 7.5, 3.1) + meal(h, 13, 2.5) + meal(h, 19.5, 4.4)
-        + .14 * Math.sin(h * 5.3) + .09 * Math.sin(h * 11.7 + 1);
+      const elapsedHours = at.getTime() / 3_600_000;
+      const breakfast = 7.6 + signed(day, 1) * .55;
+      const lunch = 13 + signed(day, 2) * .7;
+      const dinner = 19 + signed(day, 3) * .75;
+      const dip = .7 + .7 * signed(day, 7);
+      return 5.45 + .40 * Math.sin((h - 3) * Math.PI / 12)
+        + .28 * Math.sin(elapsedHours * .31 + signed(0, 9) * Math.PI)
+        + .17 * Math.sin(elapsedHours * 1.38 + signed(0, 10) * Math.PI)
+        + .065 * Math.sin(elapsedHours * 4.1 + signed(0, 11) * Math.PI)
+        + meal(h, breakfast, 2.45 + signed(day, 4) * .9, 1.03)
+        + meal(h, lunch, 2.55 + signed(day, 5) * 1.05, 1.23)
+        + meal(h, dinner, 3.65 + signed(day, 6) * 1.3, 1.42)
+        + meal(h + 24, 19 + signed(day - 1, 3) * .75, 3.65 + signed(day - 1, 6) * 1.3, 1.42)
+        - dip * Math.exp(-(((h - lunch - 3.7) / .95) ** 2));
     };
     const data = Array.from({ length: end + 1 }, (_, i) => readingAt(i));
     let unit = store.get("unit") === "mgdl" ? "mgdl" : "mmol";
@@ -175,25 +196,35 @@
         const startY = y(sampleAt(start));
         const firstStep = Math.max(1, x(start + 1));
         const slope = Math.max(-1, Math.min(1, (y(sampleAt(start + 1)) - startY) / firstStep));
-        // Lead into the cut from the preceding fictional samples. Keep the
-        // exterior line below the buttons, then meet the phone plot’s tangent.
+        // A continuation of the same readings, offset only to clear the copy.
+        // Taper the layout offset, not the signal, so the shoulders survive.
         const buttonBottom = Math.max(...cta.map(rect => rect.bottom)) - bounds.top;
         const downloadTop = $("download").getBoundingClientRect().top - bounds.top;
-        const baseline = Math.max(startY + 45, buttonBottom + Math.min(115, (downloadTop - buttonBottom) * .63));
-        const turn = Math.min(-44, Math.max(edge * .29, Math.max(...cta.map(rect => rect.right)) - bounds.left + 18));
-        const leadSamples = Math.min(144, Math.max(36, hours * 60 / STEP));
-        const contextStart = start - leadSamples;
-        const context = Array.from({ length: leadSamples + 1 }, (_, i) => sampleAt(contextStart + i));
-        const contextMean = context.reduce((sum, v) => sum + v, 0) / context.length;
+        const baseline = Math.max(startY + 36, buttonBottom + Math.min(87, (downloadTop - buttonBottom) * .53));
+        const clearX = Math.max(...cta.map(rect => rect.right)) - bounds.left + 18;
+        const turn = Math.min(-44, Math.max(edge * .57, clearX - span * .20));
+        const leadSamples = Math.min(216, Math.max(108, hours * 18 + 72));
+        const smooth = (f) => f * f * (3 - 2 * f);
+        const clamp = (f) => Math.max(0, Math.min(1, f));
         const leadPath = Array.from({ length: 145 }, (_, i) => {
-          const xx = edge + i / 144 * span;
-          const index = i / 144 * leadSamples;
+          const u = i / 144;
+          const xx = edge + u * span;
+          const index = start - (1 - u) * leadSamples;
           const before = Math.floor(index);
-          const glucose = context[before] + ((context[before + 1] ?? context[before]) - context[before]) * (index - before);
-          const yy = baseline + Math.max(-31, Math.min(31, (contextMean - glucose) * 11));
-          const f = Math.max(0, Math.min(1, (xx - turn) / -turn));
-          const blend = f * f * (3 - 2 * f);
-          return `${i ? "L" : "M"}${xx.toFixed(2)},${(yy + (startY + xx * slope - yy) * blend).toFixed(2)}`;
+          const glucose = sampleAt(before) + (sampleAt(before + 1) - sampleAt(before)) * (index - before);
+          const signal = y(glucose) - startY;
+          const lift = smooth(clamp((xx - turn) / -turn));
+          const lifted = startY + (baseline - startY) * (1 - lift) + signal * (.67 + .13 * lift);
+          // Keep the decorative trace out of the copy and gently match the
+          // chart tangent just at the seam.
+          const clearance = 1 - smooth(clamp((xx - clearX) / 80));
+          const overlap = buttonBottom + 18 - lifted;
+          // Round the clearance constraint so it does not draw a flat shelf.
+          const keepClear = overlap <= -14 ? 0 : overlap >= 14 ? overlap : (overlap + 14) ** 2 / 56;
+          const safe = lifted + keepClear * clearance;
+          const join = smooth(clamp(1 + xx / 20));
+          const yy = safe + (startY + xx * slope - safe) * join;
+          return `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`;
         }).join("");
         lead = node("path", { class: "trace trace-lead", d: leadPath, pathLength: 1,
           stroke: "var(--demo-line)", "aria-hidden": "true", "pointer-events": "none" });
