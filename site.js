@@ -42,7 +42,7 @@
       // Rounded onset and shoulders, without per-sample sawtooth.
       return amp * phase ** 1.65 * Math.exp(1.65 * (1 - phase));
     };
-    const readingAt = (i) => {
+    const baselineAt = (i) => {
       const at = timeAt(i);
       const h = at.getHours() + at.getMinutes() / 60;
       const day = Date.UTC(at.getFullYear(), at.getMonth(), at.getDate()) / 86_400_000;
@@ -61,6 +61,19 @@
         + meal(h, dinner, 3.65 + signed(day, 6) * 1.3, 1.42)
         + meal(h + 24, 19 + signed(day - 1, 3) * .75, 3.65 + signed(day - 1, 6) * 1.3, 1.42)
         - dip * Math.exp(-(((h - lunch - 3.7) / .95) ** 2));
+    };
+    // Make the default three-hour demo show a brief excursion, not just
+    // different colors on the same readings. Keep it earlier than the live value.
+    const demoPeak = end - 17 - Math.round(signed(0, 23) * 5);
+    const demoWidth = 8 + signed(0, 24) * 1.4;
+    const demoHigh = signed(0, 25) > -.58;
+    const target = demoHigh ? 9.05 + signed(0, 26) * .30 : 3.48 + signed(0, 26) * .19;
+    const correction = target - baselineAt(demoPeak);
+    const delta = demoHigh ? Math.max(0, correction) : Math.min(0, correction);
+    const readingAt = (i) => {
+      const x = (i - demoPeak) / demoWidth;
+      const weight = Math.abs(x) < 1 ? (.5 + .5 * Math.cos(Math.PI * x)) ** 1.25 : 0;
+      return baselineAt(i) + delta * weight;
     };
     const data = Array.from({ length: end + 1 }, (_, i) => readingAt(i));
     let unit = store.get("unit") === "mgdl" ? "mgdl" : "mmol";
@@ -203,33 +216,48 @@
         const startY = y(sampleAt(start));
         const firstStep = Math.max(1, x(start + 1));
         const slope = Math.max(-1, Math.min(1, (y(sampleAt(start + 1)) - startY) / firstStep));
-        // A continuation of the same readings, offset only to clear the copy.
-        // Taper the layout offset, not the signal, so the shoulders survive.
+        // Continue the chart's time scale, not a second trace stretched to fit.
+        // On wide windows the lead-in is an overview: average away detail that
+        // can't be resolved at page scale, while retaining the actual timeline.
         const buttonBottom = Math.max(...cta.map(rect => rect.bottom)) - bounds.top;
         const downloadTop = $("download").getBoundingClientRect().top - bounds.top;
-        const baseline = Math.max(startY + 36, buttonBottom + Math.min(87, (downloadTop - buttonBottom) * .53));
+        const baseline = Math.max(startY + 28, buttonBottom + Math.min(56, (downloadTop - buttonBottom) * .37));
         const clearX = Math.max(...cta.map(rect => rect.right)) - bounds.left + 18;
-        const turn = Math.min(-44, Math.max(edge * .57, clearX - span * .20));
-        const leadSamples = Math.min(216, Math.max(108, hours * 18 + 72));
+        const turn = Math.min(-44, Math.max(edge * .72, clearX - span * .33));
+        const samplesPerPixel = (end - start) / right;
         const smooth = (f) => f * f * (3 - 2 * f);
         const clamp = (f) => Math.max(0, Math.min(1, f));
-        const leadPath = Array.from({ length: 145 }, (_, i) => {
-          const u = i / 144;
-          const xx = edge + u * span;
-          const index = start - (1 - u) * leadSamples;
-          const before = Math.floor(index);
-          const glucose = sampleAt(before) + (sampleAt(before + 1) - sampleAt(before)) * (index - before);
-          const signal = y(glucose) - startY;
+        const interpolate = (i) => {
+          const left = Math.floor(i);
+          const a = sampleAt(left);
+          return a + (sampleAt(left + 1) - a) * (i - left);
+        };
+        const average = (i, radius) => {
+          let sum = 0, count = 0;
+          for (let k = -4; k <= 4; k++) {
+            const w = 5 - Math.abs(k);
+            sum += interpolate(i + k * radius / 4) * w;
+            count += w;
+          }
+          return sum / count;
+        };
+        const leadPath = Array.from({ length: 193 }, (_, i) => {
+          const xx = edge + i / 192 * span;
+          const index = start + xx * samplesPerPixel;
           const lift = smooth(clamp((xx - turn) / -turn));
-          const lifted = startY + (baseline - startY) * (1 - lift) + signal * (.67 + .13 * lift);
-          // Keep the decorative trace out of the copy and gently match the
-          // chart tangent just at the seam.
-          const clearance = 1 - smooth(clamp((xx - clearX) / 80));
-          const overlap = buttonBottom + 18 - lifted;
-          // Round the clearance constraint so it does not draw a flat shelf.
+          const radius = Math.max(2, samplesPerPixel * 34) * smooth(clamp(-xx / 67));
+          const signal = y(average(index, radius)) - startY;
+          const height = .57 + .43 * lift;
+          const clearance = 1 - smooth(clamp((xx - clearX) / 85));
+          // Give the layout a buffer under the copy instead of clamping the
+          // readings to a horizontal shelf.
+          const lifted = startY + (baseline - startY) * (1 - lift);
+          const overlap = buttonBottom + 38 - lifted;
           const keepClear = overlap <= -14 ? 0 : overlap >= 14 ? overlap : (overlap + 14) ** 2 / 56;
-          const safe = lifted + keepClear * clearance;
-          const join = smooth(clamp(1 + xx / 20));
+          const terrain = signal * height;
+          const safe = lifted + keepClear * clearance
+            + terrain * (1 - clearance) + 20 * Math.tanh(terrain / 20) * clearance;
+          const join = smooth(clamp(1 + xx / 12));
           const yy = safe + (startY + xx * slope - safe) * join;
           return `${i ? "L" : "M"}${xx.toFixed(2)},${yy.toFixed(2)}`;
         }).join("");
