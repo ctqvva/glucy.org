@@ -136,7 +136,7 @@
   display: flex; flex: none; align-items: center; justify-content: space-between;
   gap: 2cqw; padding: 1.7cqw .6cqw 2.2cqw;
 }
-.dp-picker-sheet header h2 { font-size: 5.35cqw; font-weight: 650; }
+.dp-picker-sheet header h2 { font-size: 5.15cqw; font-weight: 600; }
 .dp-picker-sheet ul {
   overflow: auto; overscroll-behavior: contain; margin: 0; padding: 0;
   display: grid; gap: 1.7cqw; list-style: none; scrollbar-width: thin;
@@ -145,7 +145,7 @@
   display: flex; align-items: center; gap: 2.6cqw; padding: 1.5cqw 2.4cqw;
   min-height: 14.2cqw; border-radius: 3cqw; background: var(--panel-card);
 }
-.dp-picker-sheet li img { flex: none; width: 11cqw; height: 11cqw; border-radius: 2.4cqw; }
+.dp-picker-sheet li img { flex: none; width: 11cqw; height: 11cqw; border-radius: 2.4cqw; background: var(--panel-tile); }
 .dp-picker-sheet li b, .dp-picker-sheet li small { display: block; }
-.dp-picker-sheet li b { font-size: 3.8cqw; font-weight: 550; }
+.dp-picker-sheet li b { font-size: 3.8cqw; font-weight: 500; }
 .dp-picker-sheet li small { font-size: 3.05cqw; color: var(--panel-muted); }
