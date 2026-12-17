@@ -30,6 +30,12 @@
       return (n ^ (n >>> 16)) >>> 0;
     };
     const signed = (day, slot) => variation(day, slot) / 0x80000000 - 1;
+    // Correlated movement over several readings, not white noise on each point.
+    const texture = (position, slot) => {
+      const i = Math.floor(position);
+      const f = position - i;
+      return signed(i, slot) + (signed(i + 1, slot) - signed(i, slot)) * f * f * (3 - 2 * f);
+    };
     const meal = (h, at, amp, width) => {
       const phase = (h - at) / width;
       if (phase <= 0) return 0;
@@ -48,7 +54,8 @@
       return 5.45 + .40 * Math.sin((h - 3) * Math.PI / 12)
         + .28 * Math.sin(elapsedHours * .31 + signed(0, 9) * Math.PI)
         + .17 * Math.sin(elapsedHours * 1.38 + signed(0, 10) * Math.PI)
-        + .065 * Math.sin(elapsedHours * 4.1 + signed(0, 11) * Math.PI)
+        + .32 * texture(elapsedHours * 60 / 28, 12)
+        + .13 * texture(elapsedHours * 60 / 13, 13)
         + meal(h, breakfast, 2.45 + signed(day, 4) * .9, 1.03)
         + meal(h, lunch, 2.55 + signed(day, 5) * 1.05, 1.23)
         + meal(h, dinner, 3.65 + signed(day, 6) * 1.3, 1.42)
