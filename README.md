@@ -12,6 +12,12 @@ The release workflow still needs to publish the APKs under the `Glucy-` prefix
 for that cutover. The older URLs and checksums remain intact until then, and a
 newer stable release in the feed takes precedence.
 
+Nightly downloads are discovered from the public GitHub releases API. Direct
+APK links appear only for a published nightly with all four uploaded APKs.
+If the API is unavailable or no complete nightly exists, the permanent
+GitHub Releases link stays visible. Nightly entries in `releases.json` are
+not used because old tags are pruned.
+
 ## Sensor illustrations
 
 The SVGs in `assets/sensors` are transparent vector exports of the Android

@@ -457,7 +457,7 @@
     addEventListener("keydown", (e) => { if (e.key === "Escape") menu.open = false; });
   }
 
-  /* ---- Downloads: filled from releases.json, written by deploy/sync-releases.py ---- */
+  /* ---- Downloads: stable fallback from releases.json; nightlies from GitHub ---- */
   const main = $("dl-phone");
   if (main) {
     const KINDS = [
@@ -542,19 +542,50 @@
       }
       rows($("dl-others"), s, true);
     };
+    // Nightly tags are pruned on GitHub. Never render direct APK links from the
+    // static feed: when the API fails or a release is incomplete, the permanent
+    // GitHub Releases link in the page is enough to find the available builds.
+    const latestNightly = async () => {
+      if (snapshot) return null;
+      const response = await fetch("https://api.github.com/repos/ctqvva/JugglucoNG/releases?per_page=10", {
+        signal: AbortSignal.timeout(2500), cache: "no-cache"
+      });
+      if (!response.ok) return null;
+      const releases = await response.json();
+      if (!Array.isArray(releases)) return null;
+      const candidates = releases.filter(r => !r.draft && r.published_at &&
+        /^nightly-\d{4}-\d{2}-\d{2}-[a-f0-9]+$/i.test(r.tag_name) && Array.isArray(r.assets))
+        .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
+      for (const release of candidates) {
+        const tag = release.tag_name;
+        const files = KINDS.map(([kind]) => {
+          const suffix = kind === "dub" ? "phone-dub" : kind;
+          const asset = release.assets.find(a => {
+            if (a.state !== "uploaded" || !(a.size > 0) ||
+              !["Glucy", "JugglucoNG"].some(prefix => a.name === `${prefix}-${tag}-${suffix}.apk`)) return false;
+            return ["ctqvva/Glucy", "ctqvva/JugglucoNG"].some(repo =>
+              a.browser_download_url === `https://github.com/${repo}/releases/download/${tag}/${a.name}`);
+          });
+          return asset && { kind, name: asset.name, size: asset.size, url: asset.browser_download_url };
+        });
+        if (files.every(Boolean)) return { tag, published: release.published_at, files };
+      }
+      return null;
+    };
+    latestNightly().then(n => {
+      if (!n) return;
+      const buildDate = /^nightly-(\d{4}-\d{2}-\d{2})(?:-|$)/.exec(n.tag)?.[1];
+      const nightlyDate = buildDate
+        ? new Date(buildDate).toLocaleDateString(lang, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
+        : day(n.published);
+      $("dl-nightly-cap").textContent = t("Nightly · {date}").replace("{date}", nightlyDate);
+      rows($("dl-nightly"), n, false);
+      $("dl-nightly").hidden = false;
+    }).catch(() => { /* Keep the permanent Releases link visible. */ });
     releaseData.catch(() => ({ channels: {} }))
       .then(async ({ channels }) => {
-        const current = channels.stable, n = channels.nightly;
+        const current = channels.stable;
         if (current) renderStable(current);
-        if (n) {
-          const buildDate = /^nightly-(\d{4}-\d{2}-\d{2})(?:-|$)/.exec(n.tag)?.[1];
-          const nightlyDate = buildDate
-            ? new Date(buildDate).toLocaleDateString(lang, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
-            : day(n.published);
-          $("dl-nightly-cap").textContent = t("Nightly · {date}").replace("{date}", nightlyDate);
-          rows($("dl-nightly"), n, false);
-          $("dl-nightly").hidden = false;
-        }
         const next = await futureRelease;
         if (next && (!current || new Date(current.published) <= new Date(next.published))) renderStable(next);
       })
