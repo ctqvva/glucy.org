@@ -3,19 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glucy · открытое приложение для мониторинга глюкозы на Android</title>
-<meta name="description" content="Glucy читает датчики непрерывного мониторинга глюкозы прямо на Android: Libre, Dexcom, Sibionics и другие. Открытый исходный код, раньше называлось JugglucoNG.">
-<meta name="theme-color" content="#141E3F">
-<meta property="og:title" content="Glucy">
-<meta property="og:description" content="Открытое приложение для непрерывного мониторинга глюкозы на Android.">
-<meta property="og:image" content="https://glucy.org/assets/social-preview.png">
+<title>Glucy (ранее JugglucoNG) · Мониторинг глюкозы на Android</title>
+<meta name="description" content="JugglucoNG теперь называется Glucy. Скачайте APK и проверьте, поддерживает ли приложение ваш датчик: Libre, Dexcom, Sibionics или другой.">
+<link rel="canonical" href="https://glucy.org/ru/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glucy">
+<meta property="og:title" content="Glucy (ранее JugglucoNG) · Мониторинг глюкозы на Android">
+<meta property="og:description" content="JugglucoNG теперь называется Glucy. Скачайте APK и проверьте, поддерживает ли приложение ваш датчик: Libre, Dexcom, Sibionics или другой.">
 <meta property="og:url" content="https://glucy.org/ru/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://glucy.org/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Glucy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141E3F">
 <link rel="alternate" hreflang="en" href="https://glucy.org/">
 <link rel="alternate" hreflang="de" href="https://glucy.org/de/">
 <link rel="alternate" hreflang="fr" href="https://glucy.org/fr/">
 <link rel="alternate" hreflang="ru" href="https://glucy.org/ru/">
 <link rel="alternate" hreflang="x-default" href="https://glucy.org/">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../demo-tabs.css">
@@ -45,7 +52,7 @@
           <img class="word" src="../assets/wordmark-on-dark.svg" alt="Glucy" width="385" height="144">
         </picture>
       </h1>
-      <p class="say"><strong>Открытое приложение для мониторинга глюкозы на Android.</strong> Оно само читает Libre, Dexcom, Sibionics и другие семейства датчиков и хранит показания на вашем телефоне. Раньше называлось JugglucoNG.</p>
+      <p class="say"><strong>JugglucoNG теперь называется Glucy.</strong> Это приложение с открытым исходным кодом для непрерывного мониторинга глюкозы на Android. Оно считывает данные с датчиков Libre, Dexcom, Sibionics и других моделей и сохраняет показания на телефоне.</p>
       <div class="cta">
       <a class="btn primary" id="hero-dl" href="#download">Скачать для Android <small>APK</small></a>
       <a class="btn" href="../docs/">Открыть документацию</a>
@@ -182,12 +189,12 @@
 <section class="sec" id="features">
   <h2>Что умеет</h2>
   <div class="feats">
-    <div><h3>Показывает значение везде</h3><p>Главный экран с трендом и изменением, график в уведомлении, всегда включённый экран, плавающее окно, виджеты и приложение для Wear OS.</p></div>
-    <div><h3>Настраиваемые тревоги</h3><p>Низкая и высокая глюкоза по времени суток, скорость изменения, прогноз, потеря сигнала и окончание срока датчика. Голосом, с задержкой или сначала вибрацией.</p></div>
+    <div><h3>Показания на экране и часах</h3><p>Главный экран с трендом и изменением, график в уведомлении, всегда включённый экран, плавающее окно, виджеты и приложение для Wear OS.</p></div>
+    <div><h3>Оповещения о глюкозе</h3><p>Низкая и высокая глюкоза по времени суток, скорость изменения, прогноз, потеря сигнала и окончание срока датчика. Голосом, с задержкой или сначала вибрацией.</p></div>
     <div><h3>Журнал и инсулин</h3><p>База продуктов с поиском по штрихкоду, калькулятор дозы и учёт активного инсулина и углеводов во времени.</p></div>
     <div><h3>Прогноз</h3><p>Моделирование глюкозы, инсулина и еды прямо на устройстве, с настраиваемыми профилями модели.</p></div>
     <div><h3>Nightscout в обе стороны</h3><p>Отправка показаний и записей, чтение удалённого сайта и обмен IOB и COB с ним.</p></div>
-    <div><h3>Данные остаются переносимыми</h3><p>Локальная база с экспортом и импортом, Health Connect, трансляция другим приложениям, вебхуки и клонирование с телефона на телефон без учётной записи.</p></div>
+    <div><h3>Данные и интеграции</h3><p>Локальная база с экспортом и импортом, Health Connect, трансляция другим приложениям, вебхуки и клонирование с телефона на телефон без учётной записи.</p></div>
   </div>
 </section>
 
@@ -202,6 +209,7 @@
 <footer>
   <p>GPL-3.0. Форк <a href="https://github.com/j-kaltes/Juggluco">Juggluco</a> Яапа Кортхалса Алтеса. Разработка: <a href="https://github.com/ctqvva">ctqvva</a> и участники.</p>
   <p><a href="https://github.com/ctqvva/JugglucoNG" rel="me">GitHub</a> · <a href="https://github.com/ctqvva/JugglucoNG/discussions" rel="me">Обсуждения</a> · <a href="https://github.com/ctqvva/JugglucoNG/issues">Сообщить о проблеме</a></p>
+  <p>Сообщество: <a href="https://discord.gg/bmc22btqjP">Discord</a> · <a href="https://t.me/glucyorg">Анонсы в Telegram</a></p>
 </footer>
 </div>
 </main>

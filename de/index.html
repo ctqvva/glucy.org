@@ -3,19 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glucy · Open-Source-Glukosemonitoring für Android</title>
-<meta name="description" content="Glucy liest Sensoren zur kontinuierlichen Glukosemessung direkt auf Android aus: Libre, Dexcom, Sibionics und weitere. Open Source, früher JugglucoNG.">
-<meta name="theme-color" content="#141E3F">
-<meta property="og:title" content="Glucy">
-<meta property="og:description" content="Kontinuierliches Glukosemonitoring für Android, Open Source.">
-<meta property="og:image" content="https://glucy.org/assets/social-preview.png">
+<title>Glucy (früher JugglucoNG) · CGM für Android</title>
+<meta name="description" content="JugglucoNG heißt jetzt Glucy. Die quelloffene Android-App für CGM unterstützt Libre, Dexcom, Sibionics und weitere Sensoren. Hier gibt es die APK und die Sensorliste.">
+<link rel="canonical" href="https://glucy.org/de/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glucy">
+<meta property="og:title" content="Glucy (früher JugglucoNG) · CGM für Android">
+<meta property="og:description" content="JugglucoNG heißt jetzt Glucy. Die quelloffene Android-App für CGM unterstützt Libre, Dexcom, Sibionics und weitere Sensoren. Hier gibt es die APK und die Sensorliste.">
 <meta property="og:url" content="https://glucy.org/de/">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://glucy.org/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Glucy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141E3F">
 <link rel="alternate" hreflang="en" href="https://glucy.org/">
 <link rel="alternate" hreflang="de" href="https://glucy.org/de/">
 <link rel="alternate" hreflang="fr" href="https://glucy.org/fr/">
 <link rel="alternate" hreflang="ru" href="https://glucy.org/ru/">
 <link rel="alternate" hreflang="x-default" href="https://glucy.org/">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../demo-tabs.css">
@@ -45,7 +52,7 @@
           <img class="word" src="../assets/wordmark-on-dark.svg" alt="Glucy" width="385" height="144">
         </picture>
       </h1>
-      <p class="say"><strong>Eine Open-Source-App für Glukosemonitoring auf Android.</strong> Sie liest Libre, Dexcom, Sibionics und weitere Sensorfamilien selbst aus und speichert die Werte auf deinem Telefon. Früher JugglucoNG.</p>
+      <p class="say"><strong>JugglucoNG heißt jetzt Glucy.</strong> Mit der quelloffenen Android-App kannst du Glukosesensoren wie Libre, Dexcom und Sibionics auslesen. Die Messwerte werden auf deinem Smartphone gespeichert.</p>
       <div class="cta">
       <a class="btn primary" id="hero-dl" href="#download">Für Android herunterladen <small>APK</small></a>
       <a class="btn" href="../docs/">Dokumentation lesen</a>
@@ -182,12 +189,12 @@
 <section class="sec" id="features">
   <h2>Was es kann</h2>
   <div class="feats">
-    <div><h3>Zeigt den Wert überall</h3><p>Dashboard mit Trend und Delta, Diagramm in der Benachrichtigung, Always-on-Display, schwebendes Overlay, Widgets und eine Wear-OS-App.</p></div>
-    <div><h3>Alarme nach deinen Regeln</h3><p>Niedrig und hoch nach Tageszeit, Änderungsrate, Vorhersage, Signalverlust und Sensorablauf. Gesprochen, verzögert oder zuerst mit Vibration.</p></div>
+    <div><h3>Messwerte auf einen Blick</h3><p>Dashboard mit Trend und Delta, Diagramm in der Benachrichtigung, Always-on-Display, schwebendes Overlay, Widgets und eine Wear-OS-App.</p></div>
+    <div><h3>Glukosealarme</h3><p>Niedrig und hoch nach Tageszeit, Änderungsrate, Vorhersage, Signalverlust und Sensorablauf. Gesprochen, verzögert oder zuerst mit Vibration.</p></div>
     <div><h3>Tagebuch und Insulin</h3><p>Lebensmittelbibliothek mit Barcode-Suche, Dosisrechner sowie aktives Insulin und aktive Kohlenhydrate im Zeitverlauf.</p></div>
     <div><h3>Vorhersage</h3><p>Eine Simulation von Glukose, Insulin und Mahlzeiten direkt auf dem Gerät, mit anpassbaren Modellprofilen.</p></div>
     <div><h3>Nightscout in beide Richtungen</h3><p>Werte und Behandlungen hochladen, einer entfernten Seite folgen und IOB und COB mit ihr austauschen.</p></div>
-    <div><h3>Deine Daten bleiben portabel</h3><p>Lokale Datenbank mit Export und Import, Health Connect, Broadcasts für andere Apps, Webhooks und Klonen von Telefon zu Telefon ohne Konto.</p></div>
+    <div><h3>Daten und Schnittstellen</h3><p>Lokale Datenbank mit Export und Import, Health Connect, Broadcasts für andere Apps, Webhooks und Klonen von Telefon zu Telefon ohne Konto.</p></div>
   </div>
 </section>
 
@@ -202,6 +209,7 @@
 <footer>
   <p>GPL-3.0. Fork von <a href="https://github.com/j-kaltes/Juggluco">Juggluco</a> von Jaap Korthals Altes. Entwickelt von <a href="https://github.com/ctqvva">ctqvva</a> und Mitwirkenden.</p>
   <p><a href="https://github.com/ctqvva/JugglucoNG" rel="me">GitHub</a> · <a href="https://github.com/ctqvva/JugglucoNG/discussions" rel="me">Diskussionen</a> · <a href="https://github.com/ctqvva/JugglucoNG/issues">Problem melden</a></p>
+  <p>Community: <a href="https://discord.gg/bmc22btqjP">Discord</a> · <a href="https://t.me/glucyorg">Ankündigungen auf Telegram</a></p>
 </footer>
 </div>
 </main>
