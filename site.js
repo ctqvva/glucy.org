@@ -494,21 +494,24 @@
       ? Promise.resolve().then(() => JSON.parse(snapshot.textContent))
       : fetch(new URL("releases.json", base), { cache: "no-cache" })
           .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    // Keep the published downloads until GitHub lists all four Glucy APKs.
-    // The APK rename is independent of when the repository itself moves.
-    const renamedRelease = async () => {
-      const tag = "1.3.4-Alpha";
+    // Prefer the latest complete published regular release, with the checked-in
+    // snapshot as a fallback when GitHub is unavailable or not fully uploaded.
+    const latestStable = async () => {
       const repositories = ["ctqvva/Glucy", "ctqvva/JugglucoNG"];
-      const signal = AbortSignal.timeout(2500);
-      for (const repo of repositories) {
-        const response = await fetch(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, { signal });
-        if (!response.ok) continue;
-        const release = await response.json();
-        if (release.draft || release.tag_name !== tag || !release.published_at || !Array.isArray(release.assets)) continue;
-        for (const candidate of repositories) {
-          const root = `https://github.com/${candidate}/releases`;
+      const response = await fetch("https://api.github.com/repos/ctqvva/Glucy/releases/latest", {
+        signal: AbortSignal.timeout(2500), cache: "no-cache"
+      });
+      if (!response.ok) return null;
+      const release = await response.json();
+      const tag = release.tag_name;
+      if (release.draft || release.prerelease || !release.published_at ||
+          typeof tag !== "string" || !/^\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?$/.test(tag) ||
+          !Array.isArray(release.assets)) return null;
+      for (const candidate of repositories) {
+        const root = `https://github.com/${candidate}/releases`;
+        for (const prefix of ["Glucy", "JugglucoNG"]) {
           const files = KINDS.map(([kind]) => {
-            const name = `Glucy-${tag}${kind === "phone" ? "" : "-" + kind}.apk`;
+            const name = `${prefix}-${tag}${kind === "phone" ? "" : "-" + kind}.apk`;
             const url = `${root}/download/${tag}/${name}`;
             const file = release.assets.find(asset => asset.name === name && asset.state === "uploaded" &&
               asset.size > 0 && asset.browser_download_url === url);
@@ -522,7 +525,7 @@
       }
       return null;
     };
-    const futureRelease = snapshot ? Promise.resolve(null) : renamedRelease().catch(() => null);
+    const futureRelease = snapshot ? Promise.resolve(null) : latestStable().catch(() => null);
     const renderStable = (s) => {
       const phone = s.files.find((x) => x.kind === "phone");
       $("dl-ver").textContent = "Glucy " + s.name;
@@ -547,7 +550,7 @@
     // GitHub Releases link in the page is enough to find the available builds.
     const latestNightly = async () => {
       if (snapshot) return null;
-      const response = await fetch("https://api.github.com/repos/ctqvva/JugglucoNG/releases?per_page=10", {
+      const response = await fetch("https://api.github.com/repos/ctqvva/Glucy/releases?per_page=10", {
         signal: AbortSignal.timeout(2500), cache: "no-cache"
       });
       if (!response.ok) return null;
