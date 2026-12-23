@@ -13,7 +13,9 @@ app repository ID through the Glucy/JugglucoNG rename, verifies both phone APKs
 and keeps versioned APKs from previous releases. A failed fetch, invalid
 release, mismatched immutable APK or rollback leaves the previous stable
 manifest unchanged. The manifest is replaced atomically only after both APKs
-are present. The app still independently checks the installed signing identity
+are present. Release notes come from the upstream manifest, or from the GitHub
+release description when the manifest has no notes. Notes-only corrections can
+be mirrored without changing the published APK metadata. The app still independently checks the installed signing identity
 before accepting an APK.
 
 ## One-time setup

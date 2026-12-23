@@ -23,9 +23,10 @@ MANIFEST = "update-manifest.json"
 PACKAGES = {"tk.glucodata.ng": "", "tk.glucodata.ng.dub": "-dub"}
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?\Z")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
-MAX_MANIFEST = 1024 * 1024
-MAX_METADATA = 4 * MAX_MANIFEST
-MAX_APK = 512 * MAX_MANIFEST
+MAX_MANIFEST = 512 * 1024  # Match the app's metadata response cap.
+MAX_METADATA = 4 * 1024 * 1024
+MAX_APK = 512 * 1024 * 1024
+MAX_NOTES = 64 * 1024  # Even worst-case JSON escaping fits MAX_MANIFEST.
 CHUNK = 1024 * 1024
 DOWNLOAD_HOSTS = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
 
@@ -150,6 +151,20 @@ def verified_asset(assets, tag, name, maximum):
     return {"size": size, "sha256": digest[7:], "url": url}
 
 
+def bounded_notes(value):
+    """Keep useful Markdown text, dropping invalid/empty values and capping UTF-8."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    data = value.encode("utf-8", errors="replace")
+    if len(data) > MAX_NOTES:
+        return data[:MAX_NOTES - 4].decode("utf-8", errors="ignore") + "\n…"
+    return data.decode("utf-8")
+
+
+def binary_metadata(manifest):
+    return {key: value for key, value in manifest.items() if key != "notes"}
+
+
 def validate_manifest(raw, tag):
     require(isinstance(raw, dict) and type(raw.get("schema")) is int and raw["schema"] == 1,
             "Unsupported manifest schema")
@@ -175,9 +190,11 @@ def validate_manifest(raw, tag):
     require(len(prefixes) == 1, "Phone variants use different release prefixes")
     result = {key: raw[key] for key in ("schema", "versionName", "versionCode", "minSdk")}
     result["artifacts"] = sorted(by_package.values(), key=lambda entry: entry["file"])
-    if "notes" in raw:
+    if raw.get("notes") is not None:
         require(isinstance(raw["notes"], str), "Invalid release notes")
-        result["notes"] = raw["notes"]
+        notes = bounded_notes(raw["notes"])
+        if notes is not None:
+            result["notes"] = notes
     return result
 
 
@@ -223,10 +240,19 @@ def sync(destination, client):
         client.download(upstream_manifest, staging / MANIFEST)
         manifest = read_manifest(staging / MANIFEST)
         require(manifest["versionName"] == tag, "Manifest version does not match release tag")
+        # GitHub release notes carry important information (including rename notices)
+        # which the custom direct updater cannot otherwise see.
+        if "notes" not in manifest:
+            notes = bounded_notes(release.get("body"))
+            if notes is not None:
+                manifest["notes"] = notes
+        canonical = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        require(len(canonical) <= MAX_MANIFEST, "Published manifest exceeds app metadata limit")
         if previous is not None:
             require(manifest["versionCode"] >= previous["versionCode"], "Refusing to roll back stable")
             if manifest["versionCode"] == previous["versionCode"]:
-                require(manifest == previous, "Refusing to change an already published version code")
+                require(binary_metadata(manifest) == binary_metadata(previous),
+                        "Refusing to change an already published version code")
 
         pending = []
         for entry in manifest["artifacts"]:
@@ -246,7 +272,6 @@ def sync(destination, client):
             source = staging / name
             source.chmod(0o644)
             os.replace(source, destination / name)
-        canonical = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         changed = previous is None or current_path.read_bytes() != canonical or bool(pending)
         if changed:
             # Persist the APK directory entries before making the manifest durable.

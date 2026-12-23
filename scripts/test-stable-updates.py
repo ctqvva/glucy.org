@@ -135,6 +135,64 @@ class MirrorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already published version"):
             mirror.sync(self.destination, client)
         self.assertEqual(self.snapshot(), old)
+        # Reusing a version code for a different version name or binary is still forbidden.
+        renamed = FakeGithub("1.3.4-Alpha", 1033, "Glucy", True)
+        with self.assertRaisesRegex(ValueError, "already published version"):
+            mirror.sync(self.destination, renamed)
+        client = FakeGithub()
+        artifact = client.manifest["artifacts"][0]
+        name = artifact["file"]
+        client.release["assets"] = [asset for asset in client.release["assets"] if asset["name"] != name]
+        changed_data = b"different signed binary"
+        client.add_asset(name, changed_data)
+        artifact.update(size=len(changed_data), sha256=sha(changed_data))
+        client.refresh_manifest_asset()
+        with self.assertRaisesRegex(ValueError, "already published version"):
+            mirror.sync(self.destination, client)
+        self.assertEqual(self.snapshot(), old)
+
+    def test_release_body_fallback_and_same_version_notes_correction(self):
+        client = FakeGithub()
+        client.release["body"] = "English rename warning\n\nРусский: новое название.\n中文提示"
+        self.assertEqual(mirror.sync(self.destination, client), ("1.3.3-Alpha", True))
+        files = self.snapshot()
+        self.assertEqual(json.loads(files[mirror.MANIFEST])["notes"], client.release["body"])
+        client.release["body"] += "\nCorrection."
+        client.downloads.clear()
+        self.assertEqual(mirror.sync(self.destination, client), ("1.3.3-Alpha", True))
+        self.assertEqual(len(client.downloads), 1)
+        updated = self.snapshot()
+        self.assertEqual(json.loads(updated[mirror.MANIFEST])["notes"], client.release["body"])
+        for name, data in files.items():
+            if name != mirror.MANIFEST:
+                self.assertEqual(updated[name], data)
+        self.assertEqual(mirror.sync(self.destination, client), ("1.3.3-Alpha", False))
+
+    def test_upstream_notes_take_precedence_and_invalid_body_ignored(self):
+        client = FakeGithub()
+        client.manifest["notes"] = "Manifest notes"
+        client.release["body"] = "Different release notes"
+        client.refresh_manifest_asset()
+        mirror.sync(self.destination, client)
+        self.assertEqual(json.loads(self.snapshot()[mirror.MANIFEST])["notes"], "Manifest notes")
+        # A non-string release body is never serialized into the notes field.
+        del client.manifest["notes"]
+        client.release["body"] = {"untrusted": "not text"}
+        client.refresh_manifest_asset()
+        mirror.sync(self.destination, client)
+        self.assertNotIn("notes", json.loads(self.snapshot()[mirror.MANIFEST]))
+
+    def test_large_notes_bounded_to_app_payload_limit(self):
+        client = FakeGithub()
+        # Escaped controls have the worst JSON expansion; emoji test Unicode boundaries.
+        client.release["body"] = ("\x01" * mirror.MAX_NOTES) + "🙂" * mirror.MAX_NOTES
+        mirror.sync(self.destination, client)
+        data = self.snapshot()[mirror.MANIFEST]
+        notes = json.loads(data)["notes"]
+        self.assertLessEqual(len(notes.encode("utf-8")), mirror.MAX_NOTES)
+        self.assertLessEqual(len(data), mirror.MAX_MANIFEST)
+        self.assertTrue(notes.endswith("…"))
+        self.assertEqual(mirror.bounded_notes("🙂" * mirror.MAX_NOTES)[-1], "…")
 
     def test_invalid_repo_draft_prerelease_and_tag(self):
         for fix in (lambda c: c.repo.update(id=1), lambda c: c.release.update(draft=True),
