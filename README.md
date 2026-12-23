@@ -25,3 +25,12 @@ app’s `SensorArt.kt` drawing functions (source revision `f484b282b`), rendered
 with a fixed neutral palette for the website. They do not contain screenshots
 as inputs. The vector converter embeds a few paint effects where SVG cannot
 represent the PDF shading directly.
+
+## Independent stable Android update mirror
+
+The optional app update source is
+`https://glucy.org/updates/stable/update-manifest.json`. The app uses that
+manifest and downloads the two already-signed phone APKs from glucy.org
+itself, not by redirecting to GitHub. See [server setup](scripts/stable-updates.md)
+to enable automatic release fetching on the existing VPS. The mirror is
+separate from this checkout; its APKs are not committed to git.
