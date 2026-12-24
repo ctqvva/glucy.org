@@ -77,6 +77,8 @@ code, .mono { font-family: var(--mono); font-size: .875em; }
 .top nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); font-size: .9375rem; }
 .top nav a { color: var(--ink); text-decoration: none; padding-block: 6px; border-bottom: 1px solid transparent; }
 .top nav a:hover, .top nav a[aria-current] { border-bottom-color: var(--trace); }
+/* Home navigation may wrap at larger text sizes or on narrow phones. */
+.top.bare nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
 /* Language menu */
 .lang { position: relative; }
 .lang summary { list-style: none; cursor: pointer; padding: 6px 0; font: .75rem/1.6 var(--mono); letter-spacing: .06em; color: var(--ink-2); }
@@ -171,6 +173,13 @@ code, .mono { font-family: var(--mono); font-size: .875em; }
 .caution { border: 1px solid var(--warn); border-radius: 16px; padding: 20px 24px; max-width: 70ch; }
 .caution .label { color: var(--warn); }
 .caution p + p { margin-top: 8px; }
+
+/* Community links use the same controls as the hero, below the safety notice. */
+.sec.community { padding-block: clamp(32px, 5vw, 64px); }
+.community-content { display: grid; gap: 18px; }
+.community-content p { color: var(--ink-2); }
+.community-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.community-links .btn { max-width: 100%; line-height: 1.25; }
 
 footer { padding-block: 40px 56px; color: var(--ink-2); font-size: .875rem; display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; }
 footer p { max-width: 60ch; }
