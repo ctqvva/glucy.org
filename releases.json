@@ -1,39 +1,39 @@
 {
-  "generated": "2026-12-23T21:18:18.055582+00:00",
+  "generated": "2026-12-30T01:31:32.578092+00:00",
   "channels": {
     "stable": {
-      "tag": "1.3.4-Alpha",
-      "name": "1.3.4-Alpha",
-      "published": "2026-12-23T21:11:26Z",
-      "notes": "https://github.com/ctqvva/Glucy/releases/tag/1.3.4-Alpha",
+      "tag": "1.3.5-Alpha",
+      "name": "1.3.5-Alpha",
+      "published": "2026-12-30T01:30:09Z",
+      "notes": "https://github.com/ctqvva/Glucy/releases/tag/1.3.5-Alpha",
       "files": [
         {
           "kind": "phone",
-          "name": "Glucy-1.3.4-Alpha.apk",
-          "size": 36473288,
-          "url": "https://github.com/ctqvva/Glucy/releases/download/1.3.4-Alpha/Glucy-1.3.4-Alpha.apk",
-          "sha256": "094974dd0765a7b111362cecfe5efe41d7ab9675effd6942a971267bd2946a21"
+          "name": "Glucy-1.3.5-Alpha.apk",
+          "size": 36821909,
+          "url": "https://github.com/ctqvva/Glucy/releases/download/1.3.5-Alpha/Glucy-1.3.5-Alpha.apk",
+          "sha256": "9f7c05dff41ad68b828c33d7d51e91fa15b49301536dc043ab18d67cf8c1aea9"
         },
         {
           "kind": "wear",
-          "name": "Glucy-1.3.4-Alpha-wear.apk",
-          "size": 17545026,
-          "url": "https://github.com/ctqvva/Glucy/releases/download/1.3.4-Alpha/Glucy-1.3.4-Alpha-wear.apk",
-          "sha256": "30d15bea95c0332d6d7e985450ac332a0f4dd32ec9808596932eb5a35b393b26"
+          "name": "Glucy-1.3.5-Alpha-wear.apk",
+          "size": 17896943,
+          "url": "https://github.com/ctqvva/Glucy/releases/download/1.3.5-Alpha/Glucy-1.3.5-Alpha-wear.apk",
+          "sha256": "e147eb50f3b2d2994b74efbed5ca407d083e1f7d46454be7df0df0ffed7865db"
         },
         {
           "kind": "dub",
-          "name": "Glucy-1.3.4-Alpha-dub.apk",
-          "size": 36473516,
-          "url": "https://github.com/ctqvva/Glucy/releases/download/1.3.4-Alpha/Glucy-1.3.4-Alpha-dub.apk",
-          "sha256": "39020ba6956aeae6fb1330a2aedc8669a2ebdbba3fb5a74803baf2332ce13c5d"
+          "name": "Glucy-1.3.5-Alpha-dub.apk",
+          "size": 36822337,
+          "url": "https://github.com/ctqvva/Glucy/releases/download/1.3.5-Alpha/Glucy-1.3.5-Alpha-dub.apk",
+          "sha256": "2757e309a0a9aca5f65cc514cd931444ea7d8ae4a505fa127fa06a1271852512"
         },
         {
           "kind": "wear-dub",
-          "name": "Glucy-1.3.4-Alpha-wear-dub.apk",
-          "size": 17545470,
-          "url": "https://github.com/ctqvva/Glucy/releases/download/1.3.4-Alpha/Glucy-1.3.4-Alpha-wear-dub.apk",
-          "sha256": "714f3678b7e17d27f41322b49c1bb651c9aada4dd926582c89b3a1779af04e4d"
+          "name": "Glucy-1.3.5-Alpha-wear-dub.apk",
+          "size": 17897471,
+          "url": "https://github.com/ctqvva/Glucy/releases/download/1.3.5-Alpha/Glucy-1.3.5-Alpha-wear-dub.apk",
+          "sha256": "35fe96a387e935066c344a7bcac00a29f3fecfd5e6a1d8940227f320da7ac509"
         }
       ]
     }

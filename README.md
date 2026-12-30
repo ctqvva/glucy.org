@@ -7,7 +7,7 @@ A static site. Serve this directory to preview it locally.
 The homepage uses the published assets in `releases.json` as its fallback.
 It checks the latest regular GitHub release from `ctqvva/Glucy` and only
 switches to a newer release when all four expected APKs are uploaded: phone,
-Wear OS, and the two Dub variants. The fallback includes Glucy 1.3.4-Alpha,
+Wear OS, and the two Dub variants. The fallback includes Glucy 1.3.5-Alpha,
 so GitHub API timeouts or rate limits do not send visitors to the old build.
 Historical official URLs and APK prefixes remain compatible.
 
